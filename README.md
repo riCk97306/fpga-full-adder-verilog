@@ -3,11 +3,11 @@
 A clean, hardware-verified **1-Bit Full Adder** implemented in **Verilog HDL** using the **Renesas ForgeFPGA (Go Configure Software Hub)** toolchain. This project demonstrates fundamental combinational digital logic design—computing the `SUM` and `CARRY` outputs from three 1-bit inputs (`a`, `b`, and `cin`)—synthesized down to just **2 LUTs** on the FPGA fabric.
 
 > **Live Interactive Website & Video Walkthrough**
-> - **Interactive Simulator & 3D Workbench:** [https://rick97306.github.io/fpga-full-adder-verilog/](https://rick97306.github.io/fpga-full-adder-verilog/)
+> - **Interactive Simulator & 3D Workbench:** [https://rick97306.github.io/fpga-verilog/](https://rick97306.github.io/fpga-verilog/)
 > - **Detailed Video Explanation & Coding:** [Watch on YouTube](https://www.youtube.com/watch?v=NtOwECwP9TY)
 
 [![Watch the Video](https://img.shields.io/badge/YouTube-Watch%20Tutorial-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=NtOwECwP9TY)
-[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Interactive%20Demo-222222?style=for-the-badge&logo=github&logoColor=white)](https://rick97306.github.io/fpga-full-adder-verilog/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Interactive%20Demo-222222?style=for-the-badge&logo=github&logoColor=white)](https://rick97306.github.io/fpga-verilog/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](./LICENSE)
 
 ![Vicharak Shrike Lite FPGA Board 3D Render](./shrike-lite-3d.png)
@@ -150,7 +150,7 @@ Synthesized and placed/routed for **Renesas ForgeFPGA** (`Go Configure Software 
    - Push this repository to GitHub (keep it **Private** while editing, and switch to **Public** when ready, or use GitHub Pages on a public repo / Pro account).
    - Go to **Settings → Pages**.
    - Under **Build and deployment**, set **Source** to **Deploy from a branch**, select **`main`** and **`/ (root)`**, then click **Save**.
-   - Your interactive Full Adder simulator & YouTube tutorial landing page (`index.html`) will be live at `https://rick97306.github.io/fpga-full-adder-verilog/`.
+   - Your interactive Full Adder simulator & YouTube tutorial landing page (`index.html`) will be live at `https://rick97306.github.io/fpga-verilog/`.
 
 ---
 
