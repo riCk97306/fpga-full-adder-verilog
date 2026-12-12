@@ -2,9 +2,9 @@
 
 A clean, hardware-verified **1-Bit Full Adder** implemented in **Verilog HDL** using the **Renesas ForgeFPGA (Go Configure Software Hub)** toolchain. This project demonstrates fundamental combinational digital logic design—computing the `SUM` and `CARRY` outputs from three 1-bit inputs (`a`, `b`, and `cin`)—synthesized down to just **2 LUTs** on the FPGA fabric.
 
-> **Video Walkthrough & Detailed Explanation**
-> For a complete step-by-step explanation of the theory, working principle, Verilog coding, and FPGA implementation, watch the video tutorial:
-> **[Watch on YouTube](https://www.youtube.com/watch?v=NtOwECwP9TY)**
+> **Live Interactive Website & Video Walkthrough**
+> - **Interactive Simulator & 3D Workbench:** [https://rick97306.github.io/fpga-full-adder-verilog/](https://rick97306.github.io/fpga-full-adder-verilog/)
+> - **Detailed Video Explanation & Coding:** [Watch on YouTube](https://www.youtube.com/watch?v=NtOwECwP9TY)
 
 [![Watch the Video](https://img.shields.io/badge/YouTube-Watch%20Tutorial-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=NtOwECwP9TY)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Interactive%20Demo-222222?style=for-the-badge&logo=github&logoColor=white)](https://rick97306.github.io/fpga-full-adder-verilog/)
