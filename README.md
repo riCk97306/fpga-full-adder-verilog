@@ -10,6 +10,8 @@ A clean, hardware-verified **1-Bit Full Adder** implemented in **Verilog HDL** u
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Interactive%20Demo-222222?style=for-the-badge&logo=github&logoColor=white)](https://rick97306.github.io/fpga-full-adder-verilog/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](./LICENSE)
 
+![Vicharak Shrike Lite FPGA Board 3D Render](./shrike-lite-3d.png)
+
 ---
 
 ## Table of Contents
