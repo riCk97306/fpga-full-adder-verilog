@@ -1,0 +1,8 @@
+module full_adder
+input [0:0] a
+input [0:0] b
+input [0:0] cin
+output [0:0] SUM
+output [0:0] SUM_en
+output [0:0] CARRY
+output [0:0] CARRY_en

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FPGA Full Adder — Verilog HDL & Interactive Simulator</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263349;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --green: #22c55e;
+      --green-glow: rgba(34, 197, 94, 0.35);
+      --red: #ef4444;
+      --red-hover: #dc2626;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 1.6rem;
+      font-size: 1.05rem;
+    }
+
+    .cta-group {
+      display: flex;
+      justify-content: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: 0.6rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-youtube {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-youtube:hover {
+      background: var(--red-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    /* Interactive Simulator */
+    .sim-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .io-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .inputs-box, .outputs-box {
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .pin-toggle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.15rem;
+      min-width: 82px;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pin-toggle.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .pin-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .pin-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pin-toggle.active .pin-val {
+      color: var(--accent);
+    }
+
+    .led-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.25rem;
+      min-width: 100px;
+    }
+
+    .led {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #334155;
+      border: 2px solid #475569;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .led.on {
+      background: var(--green);
+      border-color: #86efac;
+      box-shadow: 0 0 18px var(--green-glow);
+    }
+
+    .equations {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.9rem 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    /* Truth Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    th, td {
+      padding: 0.55rem 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    tr.active-row {
+      background: rgba(56, 189, 248, 0.15);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* Video Embed */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      background: #000;
+      margin-bottom: 1rem;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Code Block */
+    pre {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    .copy-btn {
+      font-size: 0.78rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 0.4rem;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.9rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-row">
+        <span class="badge">Verilog HDL</span>
+        <span class="badge">Renesas ForgeFPGA</span>
+        <span class="badge">Combinational Logic</span>
+      </div>
+      <h1>1-Bit Full Adder on FPGA</h1>
+      <p class="subtitle">
+        Interactive simulator, Verilog RTL source, and synthesis metrics for a 1-bit Full Adder
+        implemented on Renesas ForgeFPGA. Watch the full video tutorial for detailed theory,
+        working principle, and step-by-step coding.
+      </p>
+      <div class="cta-group">
+        <a class="btn btn-youtube" href="https://www.youtube.com/watch?v=NtOwECwP9TY" target="_blank" rel="noopener noreferrer">
+          ▶ Watch Full Video on YouTube
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/rick97306/fpga-full-adder-verilog" target="_blank" rel="noopener noreferrer">
+          GitHub Repository
+        </a>
+        <a class="btn btn-secondary" href="#verilog-code">
+          View Verilog Code
+        </a>
+      </div>
+    </header>
+
+    <!-- Interactive Simulator + Truth Table -->
+    <div class="grid">
+      <section class="card">
+        <h2>Interactive Full Adder Simulator</h2>
+        <div class="sim-panel">
+          <div>
+            <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem;">
+              Inputs (click to toggle 0 / 1):
+            </div>
+            <div class="inputs-box">
+              <button type="button" class="pin-toggle" id="btn-a" onclick="toggleInput('a')">
+                <span class="pin-label">a</span>
+                <span class="pin-val" id="val-a">0</span>
+              </button>
+              <button type="button" class="pin-toggle" id="btn-b" onclick="toggleInput('b')">
+                <span class="pin-label">b</span>
+                <span class="pin-val" id="val-b">0</span>
+              </button>
+              <button type="button" class="pin-toggle" id="btn-cin" onclick="toggleInput('cin')">
+                <span class="pin-label">cin</span>
+                <span class="pin-val" id="val-cin">0</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem;">
+              FPGA Outputs (<code style="color: var(--accent);">SUM_en = 1, CARRY_en = 1</code>):
+            </div>
+            <div class="outputs-box">
+              <div class="led-card">
+                <div class="led" id="led-sum"></div>
+                <span class="pin-label">SUM</span>
+                <span class="pin-val" id="val-sum">0</span>
+              </div>
+              <div class="led-card">
+                <div class="led" id="led-carry"></div>
+                <span class="pin-label">CARRY</span>
+                <span class="pin-val" id="val-carry">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="equations" id="eq-eval">
+            <div>SUM   = a ^ b ^ cin = 0</div>
+            <div>CARRY = (a &amp; b) | (b &amp; cin) | (a &amp; cin) = 0</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Truth Table</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>a</th>
+              <th>b</th>
+              <th>cin</th>
+              <th>SUM</th>
+              <th>CARRY</th>
+              <th>Dec</th>
+            </tr>
+          </thead>
+          <tbody id="truth-body"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- YouTube Video Tutorial -->
+    <section class="card" style="margin-bottom: 1.5rem;">
+      <h2>
+        <span>Video Explanation &amp; Coding Walkthrough</span>
+        <a class="btn btn-youtube" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;" href="https://www.youtube.com/watch?v=NtOwECwP9TY" target="_blank" rel="noopener noreferrer">
+          Open on YouTube ↗
+        </a>
+      </h2>
+      <div class="video-wrapper">
+        <iframe
+          src="https://www.youtube.com/embed/NtOwECwP9TY"
+          title="FPGA Full Adder Video Tutorial"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <p style="color: var(--muted); font-size: 0.92rem;">
+        If the embedded player is blocked in your browser, click
+        <a href="https://www.youtube.com/watch?v=NtOwECwP9TY" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">
+          https://www.youtube.com/watch?v=NtOwECwP9TY
+        </a>
+        to watch directly on YouTube.
+      </p>
+    </section>
+
+    <!-- Verilog Source + FPGA Stats -->
+    <div class="grid">
+      <section class="card" id="verilog-code">
+        <h2>
+          <span>Verilog Source (<code>ffpga/src/main.v</code>)</span>
+          <button type="button" class="copy-btn" onclick="copyCode()">Copy</button>
+        </h2>
+        <pre id="code-block">(* top *) module full_adder(
+
+    (* iopad_external_pin *) input a,
+    (* iopad_external_pin *) input b,
+    (* iopad_external_pin *) input cin,
+
+    (* iopad_external_pin *) output SUM,
+    (* iopad_external_pin *) output SUM_en,
+
+    (* iopad_external_pin *) output CARRY,
+    (* iopad_external_pin *) output CARRY_en
+);
+
+    // Enable output pins
+    assign SUM_en = 1'b1;
+    assign CARRY_en = 1'b1;
+
+    // Full adder logic
+    assign SUM = a ^ b ^ cin;
+
+    assign CARRY = (a &amp; b) | (b &amp; cin) | (a &amp; cin);
+
+endmodule</pre>
+      </section>
+
+      <section class="card">
+        <h2>ForgeFPGA Resource Utilization</h2>
+        <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 1rem;">
+          Post-synthesis and place-and-route metrics from Renesas Go Configure Software Hub:
+        </p>
+        <div class="stats-grid">
+          <div class="stat">
+            <div class="stat-value">2 / 1,120</div>
+            <div class="stat-label">CLB LUTs (0.18%)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">1 / 140</div>
+            <div class="stat-label">Logic CLBs (0.71%)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">5 / 19</div>
+            <div class="stat-label">GPIOs (26.32%)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">0</div>
+            <div class="stat-label">Flip-Flops Used</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <p>
+        Licensed under the <a href="./LICENSE">MIT License</a> ·
+        <a href="https://github.com/rick97306/fpga-full-adder-verilog" target="_blank" rel="noopener noreferrer">GitHub Repo</a> ·
+        <a href="https://www.youtube.com/watch?v=NtOwECwP9TY" target="_blank" rel="noopener noreferrer">YouTube Tutorial</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    const state = { a: 0, b: 0, cin: 0 };
+
+    function renderTruthTable() {
+      const tbody = document.getElementById("truth-body");
+      tbody.innerHTML = "";
+      for (let i = 0; i < 8; i++) {
+        const a = (i >> 2) & 1;
+        const b = (i >> 1) & 1;
+        const cin = i & 1;
+        const sum = a ^ b ^ cin;
+        const carry = (a & b) | (b & cin) | (a & cin);
+        const dec = a + b + cin;
+        const isActive = a === state.a && b === state.b && cin === state.cin;
+
+        const tr = document.createElement("tr");
+        if (isActive) tr.className = "active-row";
+        tr.innerHTML = `<td>${a}</td><td>${b}</td><td>${cin}</td><td>${sum}</td><td>${carry}</td><td>${dec}</td>`;
+        tr.style.cursor = "pointer";
+        tr.onclick = () => {
+          state.a = a;
+          state.b = b;
+          state.cin = cin;
+          updateUI();
+        };
+        tbody.appendChild(tr);
+      }
+    }
+
+    function toggleInput(pin) {
+      state[pin] = state[pin] ? 0 : 1;
+      updateUI();
+    }
+
+    function updateUI() {
+      const { a, b, cin } = state;
+      const sum = a ^ b ^ cin;
+      const carry = (a & b) | (b & cin) | (a & cin);
+
+      ["a", "b", "cin"].forEach((pin) => {
+        document.getElementById(`val-${pin}`).textContent = state[pin];
+        document.getElementById(`btn-${pin}`).classList.toggle("active", state[pin] === 1);
+      });
+
+      document.getElementById("val-sum").textContent = sum;
+      document.getElementById("val-carry").textContent = carry;
+      document.getElementById("led-sum").classList.toggle("on", sum === 1);
+      document.getElementById("led-carry").classList.toggle("on", carry === 1);
+
+      document.getElementById("eq-eval").innerHTML = `
+        <div>SUM   = ${a} ^ ${b} ^ ${cin} = <strong>${sum}</strong></div>
+        <div>CARRY = (${a} &amp; ${b}) | (${b} &amp; ${cin}) | (${a} &amp; ${cin}) = <strong>${carry}</strong></div>
+      `;
+
+      renderTruthTable();
+    }
+
+    function copyCode() {
+      const text = document.getElementById("code-block").innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector(".copy-btn");
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = "Copy"), 1500);
+      });
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
+

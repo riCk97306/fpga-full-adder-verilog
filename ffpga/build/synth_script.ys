@@ -1,0 +1,9 @@
+read -sv "../src/main.v"
+hierarchy -check
+flatten
+synth_xilinx -nobram -noiopad -nodsp -abc9 
+clean
+autoname
+flatten
+tee -q -o post_synth_report.txt stat
+write_json "intermediate_netlist.json"
