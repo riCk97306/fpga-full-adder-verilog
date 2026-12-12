@@ -37,6 +37,10 @@ It produces two 1-bit outputs:
 
 In this ForgeFPGA design, external I/O pad output enables (`SUM_en` and `CARRY_en`) are tied high (`1'b1`) so the physical GPIO pins continuously drive the `SUM` and `CARRY` signals.
 
+### Logic Circuit Diagram
+
+![Full Adder Logic Circuit Diagram](./20240510175543441.png)
+
 ---
 
 ## Truth Table & Boolean Equations
@@ -92,6 +96,14 @@ Source file: [`ffpga/src/main.v`](ffpga/src/main.v)
 
 endmodule
 ```
+
+### Key Verilog & FPGA Concepts Used
+
+| Concept | Visual Guide |
+| :--- | :---: |
+| **`1'b1` Verilog Literal**<br>1-bit wide, binary base, logic HIGH | ![1'b1 Verilog Literal](./download%20(2).svg) |
+| **Output Enable (`OE = 1`)**<br>Enables the tri-state buffer (`SUM_en`, `CARRY_en`) to drive the physical FPGA pin | ![FPGA Output Enable Driver](./download%20(3).svg) |
+| **Concurrent Hardware Execution**<br>Every `assign` statement synthesizes into parallel hardware circuits on the FPGA | ![Concurrent FPGA Hardware](./download%20(4).svg) |
 
 ---
 
