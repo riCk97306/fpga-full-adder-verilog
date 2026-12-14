@@ -1,165 +1,85 @@
-# FPGA Full Adder (Verilog HDL — Renesas ForgeFPGA)
+# FPGA Verilog HDL Projects — Vicharak Shrike Lite (Renesas ForgeFPGA)
 
-A clean, hardware-verified **1-Bit Full Adder** implemented in **Verilog HDL** using the **Renesas ForgeFPGA (Go Configure Software Hub)** toolchain. This project demonstrates fundamental combinational digital logic design—computing the `SUM` and `CARRY` outputs from three 1-bit inputs (`a`, `b`, and `cin`)—synthesized down to just **2 LUTs** on the FPGA fabric.
+A collection of hardware-verified **Verilog HDL** digital design projects built and synthesized on the **Vicharak Shrike Lite** (RP2040 + Renesas ForgeFPGA `SLG47910V`, 1,120 LUT5s / 140 CLBs / 8× 4k BRAMs).
 
-> **Live Interactive Website & Video Walkthrough**
-> - **Interactive Simulator & 3D Workbench:** [https://rick97306.github.io/fpga-verilog/](https://rick97306.github.io/fpga-verilog/)
-> - **Detailed Video Explanation & Coding:** [Watch on YouTube](https://www.youtube.com/watch?v=NtOwECwP9TY)
+> **Interactive 3D Workbench & Benchmark Explorer:** [https://rick97306.github.io/fpga-verilog/](https://rick97306.github.io/fpga-verilog/)  
+> **Technical Benchmark & Waveform Paper:** [PAPER.md](./PAPER.md)
 
-[![Watch the Video](https://img.shields.io/badge/YouTube-Watch%20Tutorial-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=NtOwECwP9TY)
-[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Interactive%20Demo-222222?style=for-the-badge&logo=github&logoColor=white)](https://rick97306.github.io/fpga-verilog/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-3D%20Workbench-222222?style=for-the-badge&logo=github&logoColor=white)](https://rick97306.github.io/fpga-verilog/)
+[![Technical Paper](https://img.shields.io/badge/Technical%20Paper-Benchmarks%20%26%20Waveforms-e9b47c?style=for-the-badge)](./PAPER.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](./LICENSE)
 
 ![Vicharak Shrike Lite FPGA Board 3D Render](./shrike-lite-3d.png)
 
 ---
 
-## Table of Contents
+## Projects Index
 
-- [Overview & Working Principle](#overview--working-principle)
-- [Truth Table & Boolean Equations](#truth-table--boolean-equations)
-- [Verilog HDL Source Code](#verilog-hdl-source-code)
-- [FPGA Resource Utilization](#fpga-resource-utilization)
-- [Project Structure](#project-structure)
-- [How to Run & Deploy on GitHub Pages](#how-to-run--deploy-on-github-pages)
-- [License](#license)
+| # | Project | Architecture | LUT5s | CLBs (of 140) | FFs | BRAM | $F_{\max}$ | Details & Video |
+| :-: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **01** | [**1-Bit Full Adder**](./projects/01-full-adder/README.md) | Combinational Logic (`SUM`, `CARRY`) | 2 (0.18%) | 1 (0.71%) | 0 | 0 | — | [Full Docs](./projects/01-full-adder/README.md) · [YouTube](https://www.youtube.com/watch?v=NtOwECwP9TY) |
+| **02** | [**32-Bit ALU (V1–V5)**](./projects/02-alu-32bit/README.md) | 11-Op ALU + MUL/DIV + SPI + **4k BRAM Slice (V5)** | **229 (20.45%)** *(down from 689)* | **41 (29.29%)** *(down from 130)* | **51** *(down from 201)* | **1** | **32.484 MHz** | [Full Docs](./projects/02-alu-32bit/README.md) · [Paper](./PAPER.md) · *Video Coming Soon* |
 
 ---
 
-## Overview & Working Principle
+## Graphical Benchmark Overview (All Projects & Revisions)
 
-A **Full Adder** is a combinational logic circuit that adds three 1-bit binary numbers:
-- **`a`**: First operand bit
-- **`b`**: Second operand bit
-- **`cin`**: Carry-in bit from a previous stage
+![FPGA Resource Utilization Chart](./docs/charts/clb_lut_comparison.svg)
 
-It produces two 1-bit outputs:
-- **`SUM`**: The least significant bit of the binary addition ($a + b + c_{in}$)
-- **`CARRY`**: The carry-out bit forwarded to the next higher-significance stage
+![Post-Route Timing and Fmax Chart](./docs/charts/timing_fmax_comparison.svg)
 
-In this ForgeFPGA design, external I/O pad output enables (`SUM_en` and `CARRY_en`) are tied high (`1'b1`) so the physical GPIO pins continuously drive the `SUM` and `CARRY` signals.
-
-### Logic Circuit Diagram
-
-![Full Adder Logic Circuit Diagram](./20240510175543441.png)
+![Cycle Latency Comparison Chart](./docs/charts/cycle_latency_comparison.svg)
 
 ---
 
-## Truth Table & Boolean Equations
+## Project 01 · 1-Bit Full Adder (Quick Summary)
 
-### Boolean Equations
-
-```text
-SUM   = a ^ b ^ cin
-CARRY = (a & b) | (b & cin) | (a & cin)
-```
-
-### Truth Table
-
-| `a` | `b` | `cin` | `SUM` | `CARRY` | Decimal Sum |
-| :-: | :-: | :---: | :---: | :-----: | :---------: |
-|  0  |  0  |   0   |   0   |    0    |      0      |
-|  0  |  0  |   1   |   1   |    0    |      1      |
-|  0  |  1  |   0   |   1   |    0    |      1      |
-|  0  |  1  |   1   |   0   |    1    |      2      |
-|  1  |  0  |   0   |   1   |    0    |      1      |
-|  1  |  0  |   1   |   0   |    1    |      2      |
-|  1  |  1  |   0   |   0   |    1    |      2      |
-|  1  |  1  |   1   |   1   |    1    |      3      |
+- **Detailed Documentation:** [`projects/01-full-adder/README.md`](./projects/01-full-adder/README.md)
+- **RTL Source:** [`projects/01-full-adder/src/main.v`](./projects/01-full-adder/src/main.v)
+- **Video Tutorial:** [Watch on YouTube](https://www.youtube.com/watch?v=NtOwECwP9TY)
+- **Highlights:** Synthesizes `SUM = a ^ b ^ cin` and `CARRY = (a & b) | (b & cin) | (a & cin)` into **2 LUT5s / 1 CLB** with zero Flip-Flops.
 
 ---
 
-## Verilog HDL Source Code
+## Project 02 · 32-Bit FPGA ALU V1–V5 (Quick Summary)
 
-Source file: [`ffpga/src/main.v`](ffpga/src/main.v)
+- **Detailed Documentation:** [`projects/02-alu-32bit/README.md`](./projects/02-alu-32bit/README.md) · **Standalone Repo:** [`riCk97306/shrike-lite-alu32-bram`](https://github.com/riCk97306/shrike-lite-alu32-bram)
+- **Full Technical Paper & VCD Waveforms:** [`PAPER.md`](./PAPER.md)
+- **Video Walkthrough:**
 
-```verilog
-(* top *) module full_adder(
+![32-Bit FPGA ALU Video Walkthrough Coming Soon](./docs/charts/alu32-video-coming-soon.svg)
 
-    (* iopad_external_pin *) input a,
-    (* iopad_external_pin *) input b,
-    (* iopad_external_pin *) input cin,
-
-    (* iopad_external_pin *) output SUM,
-    (* iopad_external_pin *) output SUM_en,
-
-    (* iopad_external_pin *) output CARRY,
-    (* iopad_external_pin *) output CARRY_en
-);
-
-    // Enable output pins
-    assign SUM_en = 1'b1;
-    assign CARRY_en = 1'b1;
-
-    // Full adder logic
-    assign SUM = a ^ b ^ cin;
-
-    assign CARRY = (a & b) | (b & cin) | (a & cin);
-
-endmodule
-```
-
-### Key Verilog & FPGA Concepts Used
-
-| Concept | Visual Guide |
-| :--- | :---: |
-| **`1'b1` Verilog Literal**<br>1-bit wide, binary base, logic HIGH | ![1'b1 Verilog Literal](./download%20(2).svg) |
-| **Output Enable (`OE = 1`)**<br>Enables the tri-state buffer (`SUM_en`, `CARRY_en`) to drive the physical FPGA pin | ![FPGA Output Enable Driver](./download%20(3).svg) |
-| **Concurrent Hardware Execution**<br>Every `assign` statement synthesizes into parallel hardware circuits on the FPGA | ![Concurrent FPGA Hardware](./download%20(4).svg) |
+- **Highlights:**
+  - **V1 → V2:** Upgraded from GPIO bit-banging to an RP2040 **SPI Slave + 25 MHz PLL** (`130 CLBs`, `28.774 MHz`).
+  - **V2 → V3:** Introduced an **8-bit rotating byte-serial datapath** (`94 CLBs`, `32.273 MHz`).
+  - **V3 → V4:** Shrunk to a **1-bit bit-serial shared datapath** (`86 CLBs`, `30.986 MHz`).
+  - **V4 → V5:** Moved all 32-bit operand/result storage into **1× 4k BRAM (`BRAM0`)** and merged SPI + ALU into a single FSM—slashing fabric usage to **41 CLBs (29.29%)**, **229 LUT5s**, **51 FFs**, and **32.484 MHz $F_{\max}$**.
 
 ---
 
-## FPGA Resource Utilization
-
-Synthesized and placed/routed for **Renesas ForgeFPGA** (`Go Configure Software Hub`):
-
-| Resource | Used | Available | Utilization |
-| :--- | :---: | :---: | :---: |
-| **CLB LUTs (LUT3 / LUT5)** | 2 | 1,120 | 0.18% |
-| **Flip-Flops (FFs)** | 0 | 1,120 | 0.00% |
-| **Logic CLBs** | 1 | 140 | 0.71% |
-| **GPIOs** | 5 | 19 | 26.32% |
-| **4k BRAMs / PLLs / OSCs** | 0 | — | 0.00% |
-
----
-
-## Project Structure
+## Repository Structure
 
 ```text
 .
-├── FA.ffpga                     # Renesas Go Configure Software Hub project file
-├── index.html                   # Interactive GitHub Pages demo & YouTube redirect
-├── LICENSE                      # MIT License
-├── README.md                    # Project documentation
-└── ffpga/
-    ├── src/
-    │   └── main.v               # Verilog RTL source for full_adder
-    └── build/
-        ├── bitstream/           # Generated FPGA bitstream files (.bin, .txt)
-        ├── design_ports.txt     # Top-level port definitions
-        ├── post_synth_report.txt
-        └── resource-utilization-report.log
+├── README.md                          # Common repository index (both projects)
+├── PAPER.md                           # Full benchmark & architectural evolution paper
+├── index.html                         # GitHub Pages interactive 3D Workbench
+├── docs/charts/                       # Generated SVG benchmark & VCD waveform charts
+└── projects/
+    ├── 01-full-adder/                 # Project 01: 1-Bit Full Adder
+    │   ├── README.md
+    │   ├── FA.ffpga
+    │   ├── src/main.v
+    │   └── reports/
+    └── 02-alu-32bit/                  # Project 02: 32-Bit ALU (V1–V5)
+        ├── README.md
+        ├── ALU32.ffpga
+        ├── v1/ ... v5/                # RTL sources, testbenches, ForgeFPGA PNR reports
+        └── host/                      # RP2040 & Python Studio GUI scripts
 ```
-
----
-
-## How to Run & Deploy on GitHub Pages
-
-1. **Open in ForgeFPGA IDE**: Open `FA.ffpga` using **Renesas Go Configure Software Hub** to inspect pin mappings, simulate, or generate/program the bitstream.
-2. **Enable GitHub Pages**:
-   - Push this repository to GitHub (keep it **Private** while editing, and switch to **Public** when ready, or use GitHub Pages on a public repo / Pro account).
-   - Go to **Settings → Pages**.
-   - Under **Build and deployment**, set **Source** to **Deploy from a branch**, select **`main`** and **`/ (root)`**, then click **Save**.
-   - Your interactive Full Adder simulator & YouTube tutorial landing page (`index.html`) will be live at `https://rick97306.github.io/fpga-verilog/`.
 
 ---
 
 ## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
-
----
-
-*For the full video explanation, circuit walkthrough, and coding session, check out the tutorial on YouTube:*
-**https://www.youtube.com/watch?v=NtOwECwP9TY**
-
+Licensed under the **MIT License** — see [LICENSE](./LICENSE).

@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0c0a09" />
   <meta name="color-scheme" content="dark" />
-  <title>FPGA Full Adder · The Workbench — Verilog HDL &amp; Shrike Lite</title>
+  <title>FPGA Verilog · The Workbench — Full Adder &amp; 32-Bit ALU (V1–V5)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
       --ink: #0c0a09;
@@ -21,11 +22,10 @@
       --hair: rgba(239, 231, 218, 0.14);
       --hair-2: rgba(239, 231, 218, 0.28);
       --lamp: #e9b47c;
-      --lamp-2: rgba(233, 180, 124, 0.55);
       --lamp-glow: rgba(233, 180, 124, 0.16);
       --emerald: #4ade80;
-      --emerald-glow: rgba(74, 222, 128, 0.35);
-      --crimson: #e11d48;
+      --cyan: #38bdf8;
+      --rose: #fb7185;
       --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
       --serif: "Source Serif 4", Georgia, serif;
       --sans: "Source Sans 3", system-ui, -apple-system, sans-serif;
@@ -33,1053 +33,932 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html {
-      background: var(--ink);
-      color: var(--paper);
-      scroll-behavior: smooth;
-      -webkit-font-smoothing: antialiased;
-    }
+    html { background: var(--ink); color: var(--paper); scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--sans); font-size: 16px; line-height: 1.65; background: var(--ink); overflow-x: hidden; position: relative; }
 
-    body {
-      font-family: var(--sans);
-      font-size: 16px;
-      line-height: 1.65;
-      background: var(--ink);
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    /* Fixed Scroll-Scrubbed 3D Board Background */
-    .bg-3d-stage {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    .bg-3d-stage video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 65% center;
-      opacity: 0.38;
-      filter: contrast(1.06) saturate(1.06);
-    }
-
+    /* Background 3D Shrike Board Video + Warm Pendant Lamp */
+    .bg-3d-stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .bg-3d-stage video { width: 100%; height: 100%; object-fit: cover; object-position: center 55%; opacity: 0.72; filter: contrast(1.08) saturate(1.08) brightness(0.95); }
     .bg-3d-stage::after {
-      content: "";
-      position: absolute;
-      inset: 0;
+      content: ""; position: absolute; inset: 0;
       background:
-        radial-gradient(65vw 50vh at 72% 28%, rgba(233, 180, 124, 0.10), transparent 70%),
-        linear-gradient(90deg, rgba(12, 10, 9, 0.90) 0%, rgba(12, 10, 9, 0.68) 48%, rgba(12, 10, 9, 0.42) 100%),
-        linear-gradient(180deg, rgba(12, 10, 9, 0.45) 0%, transparent 22%, rgba(12, 10, 9, 0.90) 100%);
+        radial-gradient(55vw 45vh at 55% 18%, rgba(233, 180, 124, 0.16), transparent 70%),
+        linear-gradient(90deg, rgba(12, 10, 9, 0.72) 0%, rgba(12, 10, 9, 0.34) 45%, rgba(12, 10, 9, 0.58) 100%),
+        linear-gradient(180deg, rgba(12, 10, 9, 0.35) 0%, transparent 28%, rgba(12, 10, 9, 0.82) 100%);
     }
 
-    /* Animated Ambient Pendant Lamp Gradient */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      background:
-        radial-gradient(65vw 45vh at 75% 12%, rgba(233, 180, 124, 0.11), transparent 70%),
-        radial-gradient(50vw 40vh at 18% 55%, rgba(233, 180, 124, 0.06), transparent 70%),
-        radial-gradient(55vw 50vh at 80% 88%, rgba(233, 180, 124, 0.07), transparent 72%);
-      animation: lampBreathe 14s ease-in-out infinite alternate;
-    }
-
-    @keyframes lampBreathe {
-      0%   { opacity: 0.75; transform: scale(1) translateY(0px); }
-      100% { opacity: 1;    transform: scale(1.06) translateY(-12px); }
-    }
-
-    /* Top Navigation Bar */
+    /* Sticky Topbar (Lemo-Opuscar Style) */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.9rem clamp(1.25rem, 4vw, 4rem);
-      background: rgba(12, 10, 9, 0.78);
-      backdrop-filter: blur(14px);
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.85rem clamp(1.25rem, 4vw, 4rem);
+      background: rgba(12, 10, 9, 0.80); backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--hair);
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      font-family: var(--serif);
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: var(--paper-hi);
-      text-decoration: none;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--lamp);
-      box-shadow: 0 0 12px var(--lamp);
-      animation: pulseDot 2.4s ease-in-out infinite;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 0.85; }
-      50% { transform: scale(1.35); opacity: 1; }
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 1.4rem;
-      font-size: 0.9rem;
-      color: var(--paper-2);
-    }
-
-    .nav-links a {
-      text-decoration: none;
-      color: inherit;
-      transition: color 0.2s var(--ease);
-    }
-
+    .brand { display: flex; align-items: baseline; gap: 0.75rem; text-decoration: none; color: var(--paper-hi); }
+    .brand-title { font-family: var(--mono); font-size: 0.88rem; letter-spacing: 0.22em; font-weight: 700; text-transform: uppercase; }
+    .brand-sub { font-family: var(--serif); font-style: italic; font-size: 0.98rem; color: var(--paper-2); }
+    .nav-links { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+    .nav-links a { color: var(--paper-2); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
     .nav-links a:hover { color: var(--lamp); }
-
-    @media (max-width: 720px) {
-      .nav-links .hide-sm { display: none; }
+    .nav-search {
+      background: transparent; border: none; border-bottom: 1px solid var(--hair-2);
+      color: var(--paper-hi); font-family: var(--sans); font-size: 0.88rem;
+      padding: 0.25rem 0.4rem; width: 170px; outline: none;
     }
+    .nav-search:focus { border-color: var(--lamp); }
 
-    /* Hero Section */
+    main { position: relative; z-index: 2; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 3.5rem); }
+    .hero-wrap { width: 100%; padding: 0 clamp(1.25rem, 4vw, 4rem); }
+
+    /* HERO SECTION — Lemo-Opuscar 1st Look (Top-aligned) */
     .hero {
+      min-height: calc(100vh - 58px);
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: clamp(2rem, 6vw, 6rem);
+      align-items: start; padding: clamp(2.2rem, 5vh, 4rem) 0 4.5rem;
       position: relative;
-      z-index: 2;
-      min-height: 86vh;
-      display: flex;
-      align-items: center;
-      padding: 4rem clamp(1.25rem, 5vw, 5rem);
-      border-bottom: 1px solid var(--hair);
-      overflow: hidden;
     }
-
-    .hero-content {
-      max-width: 680px;
-      animation: fadeUp 0.9s var(--ease) both;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(22px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    @media (max-width: 920px) { .hero { grid-template-columns: 1fr; min-height: auto; padding: 3rem 0; } }
 
     .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--lamp);
-      margin-bottom: 1.1rem;
+      font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--lamp); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.75rem;
     }
+    .eyebrow::before { content: ""; width: 32px; height: 1px; background: var(--lamp); opacity: 0.6; }
 
-    .eyebrow::before {
-      content: "";
-      width: 24px;
-      height: 1px;
-      background: var(--lamp);
+    .hero h1 {
+      font-family: var(--serif); font-weight: 500;
+      font-size: clamp(2.6rem, 5.2vw, 4.4rem);
+      line-height: 1.06; letter-spacing: -0.02em; color: var(--paper-hi);
+      margin-bottom: 1.25rem;
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.65);
     }
+    .hero h1 em { font-style: italic; font-weight: 400; color: var(--paper-hi); }
+    .hero-lead { max-width: 470px; color: var(--paper-2); font-size: 1.02rem; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.7); }
 
-    h1 {
-      font-family: var(--serif);
-      font-size: clamp(2.4rem, 5.2vw, 4.1rem);
-      font-weight: 600;
-      line-height: 1.08;
-      letter-spacing: -0.025em;
-      color: var(--paper-hi);
-      margin-bottom: 1.2rem;
+    .scroll-cue {
+      position: absolute; bottom: 1.5rem; left: 0;
+      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.2em; color: var(--paper-3);
+      text-transform: uppercase; display: flex; align-items: center; gap: 0.75rem;
     }
+    .scroll-cue::before { content: ""; width: 1px; height: 22px; background: var(--paper-3); }
 
-    h1 em {
-      font-style: italic;
-      color: var(--lamp);
-      font-weight: 400;
+    /* Right-hand CONTENTS Index (Lemo-Opuscar signature: flush-right, no card box) */
+    .contents-panel {
+      width: 100%;
+      justify-self: end;
+      padding: 0;
     }
+    @media (max-width: 920px) { .contents-panel { border-top: 1px solid var(--hair); padding-top: 1.5rem; } }
+    .contents-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.16em;
+      color: var(--paper-3); padding-bottom: 0.75rem; border-bottom: 1px solid var(--hair);
+      margin-bottom: 0.55rem;
+    }
+    .contents-list { list-style: none; display: flex; flex-direction: column; gap: 0.12rem; }
+    .contents-item a, .contents-item button.c-toggle {
+      display: flex; align-items: baseline; gap: 0.75rem; width: 100%;
+      padding: 0.36rem 0.25rem; border-radius: 4px; background: none; border: none;
+      text-decoration: none; color: var(--paper); font-family: var(--sans); font-size: 0.93rem;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8); cursor: pointer; text-align: left;
+      transition: color 0.18s;
+    }
+    .contents-item a:hover, .contents-item button.c-toggle:hover { color: var(--lamp); }
+    .c-sublist {
+      list-style: none; padding-left: 1.85rem; margin: 0.15rem 0 0.35rem;
+      border-left: 1px solid var(--hair); display: none; flex-direction: column; gap: 0.1rem;
+    }
+    .c-sublist.open { display: flex; }
+    .c-sublist a {
+      display: flex; align-items: baseline; gap: 0.5rem; padding: 0.24rem 0.35rem;
+      text-decoration: none; color: var(--paper-2); font-size: 0.84rem; transition: color 0.15s;
+    }
+    .c-sublist a:hover { color: var(--lamp); }
+    .c-num { font-family: var(--mono); font-size: 0.76rem; color: var(--paper-3); min-width: 22px; }
+    .c-name { white-space: nowrap; }
+    .c-dots { flex: 1; border-bottom: 1px dotted var(--hair-2); margin: 0 0.25rem; transform: translateY(-3px); }
+    .c-val { font-family: var(--mono); font-size: 0.78rem; color: var(--lamp); white-space: nowrap; }
 
-    .hero-desc {
-      font-size: 1.12rem;
-      color: var(--paper-2);
-      margin-bottom: 2rem;
-      max-width: 58ch;
+    /* 3D Component Tracking Labels */
+    .labels-3d { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .lbl-3d {
+      position: absolute; transform: translate(-50%, -120%);
+      font-family: var(--mono); font-size: 10px; line-height: 1.15;
+      padding: 2px 6px; border-radius: 4px; white-space: nowrap;
+      background: rgba(12, 10, 9, 0.82); border: 1px solid rgba(239, 231, 218, 0.2);
+      color: var(--paper-hi); transition: border-color 0.15s, color 0.15s;
     }
+    .lbl-3d.active { border-color: var(--emerald); color: var(--emerald); }
+    .lbl-3d.accent { border-color: var(--lamp); color: var(--lamp); }
+    .lbl-3d.cyan { border-color: var(--cyan); color: var(--cyan); }
 
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.9rem;
+    /* Section Styling */
+    section.station { padding: 5rem 0; border-top: 1px solid var(--hair); }
+    .station-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 2.25rem; }
+    .station-tag { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.16em; color: var(--lamp); text-transform: uppercase; margin-bottom: 0.4rem; }
+    .station-title { font-family: var(--serif); font-size: clamp(1.9rem, 3.2vw, 2.75rem); font-weight: 500; color: var(--paper-hi); line-height: 1.15; }
+    .station-sub { color: var(--paper-2); max-width: 680px; margin-top: 0.5rem; }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1.75rem; align-items: stretch; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(20, 17, 15, 0.84); border: 1px solid var(--hair);
+      border-radius: 12px; padding: 1.5rem; backdrop-filter: blur(10px);
     }
+    .card-title { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--lamp); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+
+    /* 3D Canvas Container */
+    .canvas-3d-wrap {
+      position: relative; width: 100%; height: 390px; border-radius: 10px;
+      overflow: hidden; border: 1px solid var(--hair); background: radial-gradient(circle at 50% 40%, #1c1815 0%, #090807 100%);
+    }
+    .canvas-3d-wrap canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    .canvas-3d-wrap canvas:active { cursor: grabbing; }
+    .canvas-hud {
+      position: absolute; bottom: 10px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+      font-family: var(--mono); font-size: 0.72rem; color: var(--paper-2);
+    }
+    .hud-pill { background: rgba(12, 10, 9, 0.78); border: 1px solid var(--hair); padding: 0.22rem 0.6rem; border-radius: 999px; }
+
+    /* Controls & Simulators */
+    .toggle-row { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+    .pin-btn {
+      font-family: var(--mono); font-size: 0.85rem; font-weight: 600;
+      padding: 0.55rem 0.95rem; border-radius: 6px; border: 1px solid var(--hair-2);
+      background: var(--ink-3); color: var(--paper); cursor: pointer; transition: all 0.15s;
+    }
+    .pin-btn.on { background: rgba(74, 222, 128, 0.18); border-color: var(--emerald); color: var(--emerald); }
+    .ver-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .ver-tab {
+      font-family: var(--mono); font-size: 0.78rem; padding: 0.42rem 0.8rem; border-radius: 6px;
+      border: 1px solid var(--hair-2); background: var(--ink-3); color: var(--paper-2); cursor: pointer;
+    }
+    .ver-tab.active { background: var(--lamp); color: var(--ink); border-color: var(--lamp); font-weight: 700; }
+
+    .alu-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem; }
+    .field label { display: block; font-family: var(--mono); font-size: 0.72rem; color: var(--paper-3); margin-bottom: 0.25rem; }
+    .field input, .field select {
+      width: 100%; background: var(--ink); border: 1px solid var(--hair-2); color: var(--paper-hi);
+      font-family: var(--mono); font-size: 0.88rem; padding: 0.5rem 0.65rem; border-radius: 6px;
+    }
+    .result-box {
+      background: var(--ink); border: 1px solid var(--hair); border-radius: 8px; padding: 0.9rem;
+      font-family: var(--mono); font-size: 0.83rem; display: grid; gap: 0.4rem; margin-top: 0.85rem;
+    }
+    .flag-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.3rem; }
+    .flag-chip { padding: 0.18rem 0.5rem; border-radius: 4px; font-size: 0.74rem; border: 1px solid var(--hair); color: var(--paper-3); }
+    .flag-chip.active { border-color: var(--emerald); color: var(--emerald); background: rgba(74, 222, 128, 0.12); }
+
+    /* Tables & Charts */
+    .table-wrap { overflow-x: auto; margin-top: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--hair); text-align: left; }
+    th { font-family: var(--mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--lamp); }
+    td.num { font-family: var(--mono); }
+    tr.highlight { background: rgba(74, 222, 128, 0.06); }
+
+    .chart-box { margin-top: 1.5rem; border: 1px solid var(--hair); border-radius: 12px; overflow: hidden; background: #0c0a09; }
+    .chart-box img { width: 100%; display: block; }
+
+    .video-coming-soon {
+      display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--hair-2);
+      position: relative; background: #14110f;
+    }
+    .video-coming-soon img { width: 100%; display: block; }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      padding: 0.82rem 1.45rem;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+      display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.2rem;
+      border-radius: 6px; font-size: 0.9rem; font-weight: 600; text-decoration: none;
+      cursor: pointer; border: 1px solid var(--hair-2); color: var(--paper-hi);
+      background: rgba(20, 17, 15, 0.75); transition: all 0.2s var(--ease);
     }
-
-    .btn:hover { transform: translateY(-2px); }
-
-    .btn-lamp {
-      background: linear-gradient(135deg, #f3c898 0%, #e9b47c 50%, #d49653 100%);
-      color: #14110f;
-      box-shadow: 0 10px 30px rgba(233, 180, 124, 0.25);
-    }
-
-    .btn-lamp:hover {
-      box-shadow: 0 14px 36px rgba(233, 180, 124, 0.4);
-    }
-
-    .btn-yt {
-      background: rgba(225, 29, 72, 0.16);
-      color: #fecdd3;
-      border-color: rgba(225, 29, 72, 0.45);
-    }
-
-    .btn-yt:hover {
-      background: rgba(225, 29, 72, 0.28);
-      border-color: #fb7185;
-    }
-
-    .btn-ghost {
-      background: rgba(239, 231, 218, 0.05);
-      color: var(--paper);
-      border-color: var(--hair-2);
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--lamp);
-      color: var(--lamp);
-    }
-
-    /* Main Container & Stations */
-    .workbench {
-      position: relative;
-      z-index: 2;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 clamp(1.25rem, 4vw, 3rem) 5rem;
-    }
-
-    .station {
-      padding: 4.5rem 0;
-      border-bottom: 1px solid var(--hair);
-      opacity: 0;
-      transform: translateY(26px);
-      transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
-    }
-
-    .station.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .station-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-
-    .station-num {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--lamp);
-      display: block;
-      margin-bottom: 0.35rem;
-    }
-
-    .station-title {
-      font-family: var(--serif);
-      font-size: clamp(1.75rem, 3vw, 2.35rem);
-      font-weight: 600;
-      color: var(--paper-hi);
-      letter-spacing: -0.02em;
-    }
-
-    .station-sub {
-      color: var(--paper-3);
-      max-width: 50ch;
-      font-size: 0.98rem;
-    }
-
-    /* Glassy Workbench Cards with Gradient Border Hover */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 1.5rem;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.4rem;
-    }
-
-    .card {
-      position: relative;
-      background: linear-gradient(160deg, rgba(28, 24, 21, 0.74) 0%, rgba(16, 13, 11, 0.82) 100%);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--hair);
-      border-radius: 1rem;
-      padding: 1.65rem;
-      transition: border-color 0.3s var(--ease), transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
-    }
-
-    .card:hover {
-      border-color: var(--lamp-2);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), 0 0 32px rgba(233, 180, 124, 0.06);
-    }
-
-    .card h3 {
-      font-family: var(--serif);
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: var(--paper-hi);
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    /* Interactive Simulator */
-    .io-label {
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--paper-3);
-      margin-bottom: 0.6rem;
-    }
-
-    .pin-row {
-      display: flex;
-      gap: 0.85rem;
-      flex-wrap: wrap;
-      margin-bottom: 1.35rem;
-    }
-
-    .pin-btn {
-      flex: 1;
-      min-width: 84px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.9rem;
-      border-radius: 0.8rem;
-      background: var(--ink-2);
-      border: 1px solid var(--hair);
-      color: var(--paper);
-      cursor: pointer;
-      transition: all 0.2s var(--ease);
-    }
-
-    .pin-btn:hover { border-color: var(--lamp-2); }
-
-    .pin-btn.active {
-      background: linear-gradient(180deg, rgba(233, 180, 124, 0.18), rgba(233, 180, 124, 0.05));
-      border-color: var(--lamp);
-      box-shadow: 0 0 22px rgba(233, 180, 124, 0.22);
-    }
-
-    .pin-name {
-      font-family: var(--mono);
-      font-size: 0.85rem;
-      color: var(--paper-2);
-    }
-
-    .pin-val {
-      font-family: var(--mono);
-      font-size: 1.5rem;
-      font-weight: 700;
-    }
-
-    .pin-btn.active .pin-val { color: var(--lamp); }
-
-    .led-card {
-      flex: 1;
-      min-width: 115px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.95rem;
-      border-radius: 0.8rem;
-      background: var(--ink-2);
-      border: 1px solid var(--hair);
-    }
-
-    .led {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #27221e;
-      border: 2px solid #443b34;
-      transition: all 0.25s var(--ease);
-    }
-
-    .led.on {
-      background: var(--emerald);
-      border-color: #bbf7d0;
-      box-shadow: 0 0 20px var(--emerald-glow);
-    }
-
-    .eq-box {
-      background: #090807;
-      border: 1px solid var(--hair);
-      border-radius: 0.75rem;
-      padding: 0.95rem 1.1rem;
-      font-family: var(--mono);
-      font-size: 0.86rem;
-      color: var(--paper-2);
-      display: grid;
-      gap: 0.35rem;
-    }
-
-    .eq-box strong { color: var(--lamp); }
-
-    /* Truth Table */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: var(--mono);
-      font-size: 0.88rem;
-      text-align: center;
-    }
-
-    th, td {
-      padding: 0.56rem 0.4rem;
-      border-bottom: 1px solid var(--hair);
-    }
-
-    th {
-      color: var(--lamp);
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    tbody tr {
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    tbody tr:hover { background: rgba(239, 231, 218, 0.05); }
-
-    tbody tr.active-row {
-      background: linear-gradient(90deg, rgba(233, 180, 124, 0.22), rgba(233, 180, 124, 0.08));
-      color: var(--paper-hi);
-      font-weight: 700;
-    }
-
-    /* Prints Under the Lamp (All Project Images & SVGs) */
-    .print-card {
-      background: var(--paper);
-      color: #14110f;
-      border-radius: 0.9rem;
-      padding: 1.2rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.85rem;
-      border: 1px solid rgba(255, 248, 236, 0.5);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
-    }
-
-    .print-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.6), 0 0 28px rgba(233, 180, 124, 0.18);
-    }
-
-    .print-frame {
-      background: #faf6ee;
-      border: 1px solid rgba(20, 17, 15, 0.12);
-      border-radius: 0.6rem;
-      padding: 0.85rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 170px;
-      overflow: hidden;
-    }
-
-    .print-frame img {
-      max-width: 100%;
-      max-height: 185px;
-      object-fit: contain;
-    }
-
-    .print-caption h4 {
-      font-family: var(--serif);
-      font-size: 1.08rem;
-      font-weight: 600;
-      color: #14110f;
-      margin-bottom: 0.2rem;
-    }
-
-    .print-caption p {
-      font-size: 0.88rem;
-      color: #4a4038;
-      line-height: 1.45;
-    }
-
-    /* 3D Showcase Card */
-    .board-showcase {
-      margin-top: 1.5rem;
-      border-radius: 1rem;
-      overflow: hidden;
-      border: 1px solid var(--hair);
-      background: var(--ink-2);
-      position: relative;
-    }
-
-    .board-showcase img {
-      width: 100%;
-      max-height: 440px;
-      object-fit: cover;
-      transition: transform 0.6s var(--ease);
-    }
-
-    .board-showcase:hover img { transform: scale(1.02); }
-
-    .board-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      padding: 1rem 1.4rem;
-      border-top: 1px solid var(--hair);
-      background: rgba(12, 10, 9, 0.85);
-    }
-
-    /* Video Frame */
-    .video-frame {
-      position: relative;
-      padding-bottom: 56.25%;
-      height: 0;
-      border-radius: 0.9rem;
-      overflow: hidden;
-      border: 1px solid var(--hair-2);
-      background: #000;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6);
-    }
-
-    .video-frame iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    /* Code & Resource Bars */
-    pre {
-      background: #080706;
-      border: 1px solid var(--hair);
-      border-radius: 0.75rem;
-      padding: 1.1rem;
-      overflow-x: auto;
-      font-family: var(--mono);
-      font-size: 0.84rem;
-      line-height: 1.6;
-      color: var(--paper);
-    }
-
-    .copy-btn {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      padding: 0.35rem 0.75rem;
-      border-radius: 999px;
-      border: 1px solid var(--hair-2);
-      background: transparent;
-      color: var(--paper-2);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .copy-btn:hover {
-      border-color: var(--lamp);
-      color: var(--lamp);
-    }
-
-    .meter-list {
-      display: grid;
-      gap: 1.15rem;
-    }
-
-    .meter-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      margin-bottom: 0.4rem;
-    }
-
-    .meter-top span:last-child {
-      font-family: var(--mono);
-      color: var(--lamp);
-    }
-
-    .meter-track {
-      height: 8px;
-      border-radius: 999px;
-      background: var(--ink-2);
-      border: 1px solid var(--hair);
-      overflow: hidden;
-    }
-
-    .meter-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--lamp), #f3c898);
-      width: 0;
-      transition: width 1.1s var(--ease);
-    }
+    .btn:hover { border-color: var(--lamp); color: var(--lamp); transform: translateY(-1px); }
+    .btn-primary { background: var(--lamp); color: var(--ink); border-color: var(--lamp); }
+    .btn-primary:hover { background: #f3c694; color: var(--ink); }
 
     footer {
-      position: relative;
-      z-index: 1;
-      text-align: center;
-      padding: 2.5rem 1.25rem;
-      color: var(--paper-3);
-      font-size: 0.9rem;
+      border-top: 1px solid var(--hair); padding: 2.5rem 0; text-align: center;
+      color: var(--paper-3); font-size: 0.88rem; position: relative; z-index: 2;
     }
-
-    footer a {
-      color: var(--lamp);
-      text-decoration: none;
-    }
-
-    footer a:hover { text-decoration: underline; }
+    footer a { color: var(--lamp); text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="bg-3d-stage" aria-hidden="true">
-    <video id="bg-3d-video" src="./shrike-lite-3d.mp4" poster="./shrike-lite-3d.png" muted playsinline preload="auto"></video>
+    <video id="bgVideo" src="./shrike-lite-3d.mp4" poster="./shrike-lite-3d.png" muted playsinline preload="auto"></video>
   </div>
-  <div class="ambient-bg" aria-hidden="true"></div>
 
-  <nav class="topbar">
+  <header class="topbar">
     <a class="brand" href="#top">
-      <span class="brand-dot"></span>
-      <span>FPGA Full Adder</span>
+      <span class="brand-title">FPGA · VERILOG</span>
+      <span class="brand-sub">The Workbench</span>
     </a>
-    <div class="nav-links">
-      <a class="hide-sm" href="#simulator">Simulator</a>
-      <a class="hide-sm" href="#prints">Schematics &amp; SVGs</a>
-      <a class="hide-sm" href="#video">Video</a>
-      <a class="hide-sm" href="#rtl">Verilog RTL</a>
-      <a href="https://www.youtube.com/watch?v=NtOwECwP9TY" target="_blank" rel="noopener noreferrer" style="color: var(--lamp); font-weight: 600;">YouTube ↗</a>
-    </div>
-  </nav>
-
-  <!-- Hero -->
-  <header class="hero" id="top">
-    <div class="hero-content">
-      <div class="eyebrow">Renesas ForgeFPGA · Vicharak Shrike Lite</div>
-      <h1>1-Bit Full Adder, <em>Synthesized on Silicon.</em></h1>
-      <p class="hero-desc">
-        A hardware-verified combinational Full Adder written in Verilog HDL and mapped to just
-        <strong>2 LUTs</strong> on the ForgeFPGA fabric. Explore the live bench simulator,
-        gate-level prints, RTL source, and full YouTube walkthrough.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-lamp" href="#simulator">Open Live Simulator ↓</a>
-        <a class="btn btn-yt" href="https://www.youtube.com/watch?v=NtOwECwP9TY" target="_blank" rel="noopener noreferrer">
-          ▶ Watch on YouTube
-        </a>
-        <a class="btn btn-ghost" href="https://github.com/riCk97306/fpga-verilog" target="_blank" rel="noopener noreferrer">
-          GitHub Repo ↗
-        </a>
-      </div>
-    </div>
+    <nav class="nav-links">
+      <a href="#project-01">01 Full Adder</a>
+      <a href="#project-02">02 32-Bit ALU</a>
+      <a href="#paper">Benchmark Paper</a>
+      <a href="#waveforms">Waveforms</a>
+      <a href="https://github.com/riCk97306/fpga-verilog" target="_blank" rel="noopener">GitHub ↗</a>
+      <input class="nav-search" id="indexSearch" type="search" placeholder="Filter index..." aria-label="Filter projects" />
+    </nav>
   </header>
 
-  <main class="workbench">
-    <!-- Station 01: Interactive Simulator & Truth Table -->
-    <section class="station" id="simulator">
-      <div class="station-head">
+  <main id="top">
+    <div class="hero-wrap">
+      <!-- HERO SECTION (Lemo-Opuscar 1st Look) -->
+      <section class="hero">
         <div>
-          <span class="station-num">Station 01 · Live Bench</span>
-          <h2 class="station-title">Interactive Full Adder Simulator</h2>
-        </div>
-        <p class="station-sub">
-          Toggle the 3 input pins or click any row in the truth table to inspect real-time
-          <code>SUM</code> and <code>CARRY</code> evaluation.
-        </p>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>Input &amp; Output Pins</h3>
-          <div class="io-label">Inputs (click to toggle)</div>
-          <div class="pin-row">
-            <button type="button" class="pin-btn" id="btn-a" onclick="toggleInput('a')">
-              <span class="pin-name">a</span>
-              <span class="pin-val" id="val-a">0</span>
-            </button>
-            <button type="button" class="pin-btn" id="btn-b" onclick="toggleInput('b')">
-              <span class="pin-name">b</span>
-              <span class="pin-val" id="val-b">0</span>
-            </button>
-            <button type="button" class="pin-btn" id="btn-cin" onclick="toggleInput('cin')">
-              <span class="pin-name">cin</span>
-              <span class="pin-val" id="val-cin">0</span>
-            </button>
-          </div>
-
-          <div class="io-label">FPGA Outputs (SUM_en = 1, CARRY_en = 1)</div>
-          <div class="pin-row">
-            <div class="led-card">
-              <div class="led" id="led-sum"></div>
-              <span class="pin-name">SUM</span>
-              <span class="pin-val" id="val-sum">0</span>
-            </div>
-            <div class="led-card">
-              <div class="led" id="led-carry"></div>
-              <span class="pin-name">CARRY</span>
-              <span class="pin-val" id="val-carry">0</span>
-            </div>
-          </div>
-
-          <div class="eq-box" id="eq-eval">
-            <div>SUM   = 0 ^ 0 ^ 0 = <strong>0</strong></div>
-            <div>CARRY = (0 &amp; 0) | (0 &amp; 0) | (0 &amp; 0) = <strong>0</strong></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Truth Table</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>a</th><th>b</th><th>cin</th><th>SUM</th><th>CARRY</th><th>Dec</th>
-              </tr>
-            </thead>
-            <tbody id="truth-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Station 02: All Schematics, SVGs & 3D Board -->
-    <section class="station" id="prints">
-      <div class="station-head">
-        <div>
-          <span class="station-num">Station 02 · Prints Under the Lamp</span>
-          <h2 class="station-title">Logic Schematic &amp; Verilog Visuals</h2>
-        </div>
-        <p class="station-sub">
-          Every diagram and SVG illustration from the repository—gate-level architecture,
-          binary literals, tri-state pin enables, and parallel FPGA execution.
-        </p>
-      </div>
-
-      <div class="grid-2" style="margin-bottom: 1.5rem;">
-        <article class="print-card">
-          <div class="print-frame">
-            <img src="./20240510175543441.png" alt="Full Adder Gate-Level Logic Diagram" />
-          </div>
-          <div class="print-caption">
-            <h4>Gate-Level Full Adder Schematic</h4>
-            <p>3-input XOR computes <code>SUM = A ⊕ B ⊕ C</code> while three 2-input AND gates feed an OR gate for <code>CARRY</code>.</p>
-          </div>
-        </article>
-
-        <article class="print-card">
-          <div class="print-frame">
-            <img src="./download (3).svg" alt="Output Enable Driver to FPGA Pin" />
-          </div>
-          <div class="print-caption">
-            <h4>Tri-State Output Enable (<code>OE = 1</code>)</h4>
-            <p>Setting <code>SUM_en = 1'b1</code> and <code>CARRY_en = 1'b1</code> enables the physical FPGA output drivers.</p>
-          </div>
-        </article>
-      </div>
-
-      <div class="grid-2">
-        <article class="print-card">
-          <div class="print-frame">
-            <img src="./download (2).svg" alt="1'b1 Verilog Literal Anatomy" />
-          </div>
-          <div class="print-caption">
-            <h4>Verilog Literal Syntax (<code>1'b1</code>)</h4>
-            <p>1-bit width, binary radix (<code>'b</code>), logic HIGH (<code>1</code>) used to tie output enables permanently active.</p>
-          </div>
-        </article>
-
-        <article class="print-card">
-          <div class="print-frame">
-            <img src="./download (4).svg" alt="Parallel FPGA Hardware Execution" />
-          </div>
-          <div class="print-caption">
-            <h4>Concurrent FPGA Hardware</h4>
-            <p>Unlike sequential CPU code, every <code>assign</code> statement synthesizes into parallel hardware circuits.</p>
-          </div>
-        </article>
-      </div>
-
-      <div class="board-showcase">
-        <img src="./shrike-lite-3d.png" alt="Vicharak Shrike Lite 3D Circuit Board" />
-        <div class="board-bar">
-          <div>
-            <strong style="color: var(--paper-hi); font-family: var(--serif); font-size: 1.05rem;">Vicharak Shrike Lite</strong>
-            <span style="color: var(--paper-3); font-size: 0.9rem; margin-left: 0.6rem;">RP2040 + Renesas ForgeFPGA · 3D PBR Model</span>
-          </div>
-          <a class="btn btn-ghost" style="padding: 0.45rem 1rem; font-size: 0.85rem;" href="https://www.youtube.com/watch?v=NtOwECwP9TY" target="_blank" rel="noopener noreferrer">
-            See Hardware Demo ↗
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Station 03: Video Walkthrough -->
-    <section class="station" id="video">
-      <div class="station-head">
-        <div>
-          <span class="station-num">Station 03 · Video Walkthrough</span>
-          <h2 class="station-title">Full Coding &amp; Hardware Demo</h2>
-        </div>
-        <a class="btn btn-yt" href="https://www.youtube.com/watch?v=NtOwECwP9TY" target="_blank" rel="noopener noreferrer">
-          Open on YouTube ↗
-        </a>
-      </div>
-
-      <div class="video-frame">
-        <iframe
-          src="https://www.youtube.com/embed/NtOwECwP9TY"
-          title="FPGA Full Adder Video Tutorial"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen>
-        </iframe>
-      </div>
-    </section>
-
-    <!-- Station 04: Verilog RTL & Resource Utilization -->
-    <section class="station" id="rtl" style="border-bottom: 0;">
-      <div class="station-head">
-        <div>
-          <span class="station-num">Station 04 · Synthesis &amp; RTL</span>
-          <h2 class="station-title">Verilog Source &amp; FPGA Utilization</h2>
-        </div>
-        <p class="station-sub">
-          Synthesized and routed in Renesas Go Configure Software Hub (<code>FA.ffpga</code>).
-        </p>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>
-            <span><code>ffpga/src/main.v</code></span>
-            <button type="button" class="copy-btn" onclick="copyCode()">Copy Code</button>
-          </h3>
-          <pre id="code-block">(* top *) module full_adder(
-
-    (* iopad_external_pin *) input a,
-    (* iopad_external_pin *) input b,
-    (* iopad_external_pin *) input cin,
-
-    (* iopad_external_pin *) output SUM,
-    (* iopad_external_pin *) output SUM_en,
-
-    (* iopad_external_pin *) output CARRY,
-    (* iopad_external_pin *) output CARRY_en
-);
-
-    // Enable output pins
-    assign SUM_en = 1'b1;
-    assign CARRY_en = 1'b1;
-
-    // Full adder logic
-    assign SUM = a ^ b ^ cin;
-
-    assign CARRY = (a &amp; b) | (b &amp; cin) | (a &amp; cin);
-
-endmodule</pre>
-        </div>
-
-        <div class="card">
-          <h3>ForgeFPGA Resource Report</h3>
-          <div class="meter-list" id="meters">
-            <div>
-              <div class="meter-top"><span>GPIOs Used</span><span>5 / 19 (26.32%)</span></div>
-              <div class="meter-track"><div class="meter-fill" data-width="26.32%"></div></div>
-            </div>
-            <div>
-              <div class="meter-top"><span>Logic CLBs</span><span>1 / 140 (0.71%)</span></div>
-              <div class="meter-track"><div class="meter-fill" data-width="3%"></div></div>
-            </div>
-            <div>
-              <div class="meter-top"><span>CLB LUTs (LUT3 / LUT5)</span><span>2 / 1,120 (0.18%)</span></div>
-              <div class="meter-track"><div class="meter-fill" data-width="2%"></div></div>
-            </div>
-            <div>
-              <div class="meter-top"><span>Flip-Flops (FFs)</span><span>0 / 1,120 (0.00%)</span></div>
-              <div class="meter-track"><div class="meter-fill" data-width="0%"></div></div>
-            </div>
-          </div>
-          <p style="margin-top: 1.5rem; color: var(--paper-3); font-size: 0.9rem;">
-            Purely combinational logic: zero flip-flops, zero BRAMs, and zero PLLs required.
+          <div class="eyebrow">SHRIKE LITE · 2 PROJECTS · 5 ALU REVISIONS</div>
+          <h1>
+            Pick a circuit.<br />
+            Build in silicon.<br />
+            <em>Verified on Shrike Lite.</em>
+          </h1>
+          <p class="hero-lead">
+            Hardware-verified Verilog HDL designs synthesized on the Renesas ForgeFPGA SLG47910V—from a 2-LUT Full Adder to a 41-CLB BRAM-sliced 32-bit ALU.
           </p>
         </div>
-      </div>
-    </section>
+
+        <aside class="contents-panel" aria-label="Project Contents Index">
+          <div class="contents-head">
+            <span>CONTENTS</span>
+            <span>2 PROJECTS · 5 REVISIONS</span>
+          </div>
+          <ul class="contents-list" id="contentsList">
+            <li class="contents-item" data-search="full adder 1-bit combinational lut">
+              <a href="#project-01"><span class="c-num">01</span><span class="c-name">1-Bit Full Adder</span><span class="c-dots"></span><span class="c-val">2 LUTs</span></a>
+            </li>
+            <li class="contents-item" data-search="alu 32-bit v1 v2 v3 v4 v5 gpio spi serial bram">
+              <button class="c-toggle" type="button" onclick="toggleAluMenu()" aria-expanded="false" id="aluMenuBtn">
+                <span class="c-num">02</span><span class="c-name">32-Bit ALU (V1–V5) <span id="aluCaret">▸</span></span><span class="c-dots"></span><span class="c-val">41 CLBs</span>
+              </button>
+              <ul class="c-sublist" id="aluSublist">
+                <li><a href="#project-02" onclick="selectAluVer('v2')"><span class="c-name">V1 · GPIO Shift I/O</span><span class="c-dots"></span><span class="c-val">Baseline</span></a></li>
+                <li><a href="#project-02" onclick="selectAluVer('v2')"><span class="c-name">V2 · Parallel + SPI + PLL</span><span class="c-dots"></span><span class="c-val">130 CLBs</span></a></li>
+                <li><a href="#project-02" onclick="selectAluVer('v3')"><span class="c-name">V3 · 8-Bit Byte-Serial</span><span class="c-dots"></span><span class="c-val">94 CLBs</span></a></li>
+                <li><a href="#project-02" onclick="selectAluVer('v4')"><span class="c-name">V4 · 1-Bit Bit-Serial</span><span class="c-dots"></span><span class="c-val">86 CLBs</span></a></li>
+                <li><a href="#project-02" onclick="selectAluVer('v5')"><span class="c-name">V5 · 4k BRAM Slice</span><span class="c-dots"></span><span class="c-val">41 CLBs</span></a></li>
+              </ul>
+            </li>
+            <li class="contents-item" data-search="paper benchmark metrics fmax lut pdf">
+              <a href="#paper"><span class="c-num">03</span><span class="c-name">Technical Paper &amp; Benchmarks</span><span class="c-dots"></span><span class="c-val">PDF / MD</span></a>
+            </li>
+            <li class="contents-item" data-search="waveforms vcd simulation iverilog">
+              <a href="#waveforms"><span class="c-num">04</span><span class="c-name">Real VCD Digital Waveforms</span><span class="c-dots"></span><span class="c-val">V1 → V5</span></a>
+            </li>
+          </ul>
+        </aside>
+
+        <div class="scroll-cue">SCROLL TO WALK THE BENCH</div>
+      </section>
+    </div>
+
+    <div class="wrap">
+
+      <!-- PROJECT 01: 1-BIT FULL ADDER -->
+      <section class="station" id="project-01">
+        <div class="station-head">
+          <div>
+            <div class="station-tag">PROJECT 01 · COMBINATIONAL LOGIC · 2 LUT5s / 1 CLB</div>
+            <h2 class="station-title">1-Bit Full Adder &amp; Interactive 3D LUT Fabric</h2>
+            <p class="station-sub">Toggle input pins <code>a</code>, <code>b</code>, and <code>cin</code> to drive the 3D FPGA LUT cells and output LEDs in real time. Drag to orbit the 3D fabric.</p>
+          </div>
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+            <a class="btn" href="https://www.youtube.com/watch?v=NtOwECwP9TY" target="_blank" rel="noopener">▶ Watch YouTube Tutorial</a>
+            <a class="btn" href="https://github.com/riCk97306/fpga-verilog/tree/main/projects/01-full-adder" target="_blank" rel="noopener">Project 01 Files ↗</a>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span>Interactive 3D LUT5 &amp; Pin Probe (WebGL)</span>
+              <span id="fa3dStatus" style="color:var(--emerald);">SUM=0 · CARRY=0</span>
+            </div>
+            <div class="canvas-3d-wrap" id="fa3dWrap">
+              <div class="labels-3d" id="faLabels"></div>
+              <div class="canvas-hud">
+                <span class="hud-pill">Drag to Orbit · Scroll to Zoom</span>
+                <span class="hud-pill">SLG47910V · 1 CLB · 2 LUT5s</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Live Hardware Inputs &amp; Truth Table</span><span>2 LUTs · 0 FFs</span></div>
+            <div class="toggle-row">
+              <button class="pin-btn" id="btnA" onclick="toggleFA('a')">a = 0</button>
+              <button class="pin-btn" id="btnB" onclick="toggleFA('b')">b = 0</button>
+              <button class="pin-btn" id="btnCin" onclick="toggleFA('cin')">cin = 0</button>
+            </div>
+            <div class="result-box" style="margin-top:0;margin-bottom:1rem;">
+              <div>SUM = a ^ b ^ cin = <strong id="faSumOut" style="color:var(--emerald);">0</strong></div>
+              <div>CARRY = (a&amp;b) | (b&amp;cin) | (a&amp;cin) = <strong id="faCarryOut" style="color:var(--lamp);">0</strong></div>
+              <div>Decimal Output: <strong id="faDecOut">0</strong> (2-bit: <code id="faBinOut">00</code>)</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>a</th><th>b</th><th>cin</th><th>SUM</th><th>CARRY</th></tr></thead>
+                <tbody id="faTruthBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROJECT 02: 32-BIT ALU (V1 - V5) -->
+      <section class="station" id="project-02">
+        <div class="station-head">
+          <div>
+            <div class="station-tag">PROJECT 02 · 32-BIT ALU · 5 ARCHITECTURAL REVISIONS</div>
+            <h2 class="station-title">32-Bit FPGA ALU &amp; Interactive 3D Silicon Floorplan</h2>
+            <p class="station-sub">Switch between <strong>V2 (130 CLBs)</strong>, <strong>V3 (94 CLBs)</strong>, <strong>V4 (86 CLBs)</strong>, and <strong>V5 (41 CLBs + 1 BRAM)</strong> to watch the 3D ForgeFPGA die utilization shrink in real time.</p>
+          </div>
+          <a class="btn" href="https://github.com/riCk97306/shrike-lite-alu32-bram" target="_blank" rel="noopener">Project 02 Repo (shrike-lite-alu32-bram) ↗</a>
+        </div>
+
+        <div class="ver-tabs" id="aluVerTabs">
+          <button class="ver-tab" data-ver="v2" onclick="selectAluVer('v2')">V2 · Parallel + SPI (130 CLBs)</button>
+          <button class="ver-tab" data-ver="v3" onclick="selectAluVer('v3')">V3 · 8-Bit Serial (94 CLBs)</button>
+          <button class="ver-tab" data-ver="v4" onclick="selectAluVer('v4')">V4 · 1-Bit Serial (86 CLBs)</button>
+          <button class="ver-tab active" data-ver="v5" onclick="selectAluVer('v5')">V5 · BRAM Slice (41 CLBs)</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span>3D ForgeFPGA SLG47910V Die (140 CLBs + 8 BRAMs)</span>
+              <span id="aluDieBadge" style="color:var(--emerald);">V5: 41/140 CLBs (29.3%)</span>
+            </div>
+            <div class="canvas-3d-wrap" id="alu3dWrap">
+              <div class="labels-3d" id="aluLabels"></div>
+              <div class="canvas-hud">
+                <span class="hud-pill" id="aluHudArch">1-Bit Serial + 4k BRAM0 Slice</span>
+                <span class="hud-pill" id="aluHudFmax">Fmax: 32.484 MHz</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Live 32-Bit ALU &amp; Cycle Estimator</span><span id="aluCycBadge">25 MHz PLL</span></div>
+            <div class="alu-inputs">
+              <div class="field"><label>Operand A (Dec or 0xHex)</label><input id="aluA" value="100" oninput="runAluSim()" /></div>
+              <div class="field"><label>Operand B (Dec or 0xHex)</label><input id="aluB" value="25" oninput="runAluSim()" /></div>
+              <div class="field">
+                <label>Opcode (CMD)</label>
+                <select id="aluOp" onchange="runAluSim()">
+                  <option value="0">0x00 · ADD (A + B)</option>
+                  <option value="1">0x01 · SUB (A - B)</option>
+                  <option value="2">0x02 · AND (A &amp; B)</option>
+                  <option value="3">0x03 · OR (A | B)</option>
+                  <option value="4">0x04 · XOR (A ^ B)</option>
+                  <option value="5">0x05 · NOT (~A)</option>
+                  <option value="6">0x06 · SHL (A &lt;&lt; 1)</option>
+                  <option value="7">0x07 · SHR (A &gt;&gt; 1)</option>
+                  <option value="8">0x08 · ADC (A + B + Cin)</option>
+                  <option value="10">0x0A · MUL (A × B)</option>
+                  <option value="9">0x09 · DIV (A ÷ B)</option>
+                </select>
+              </div>
+              <div class="field"><label>Carry In (for ADC)</label><select id="aluCin" onchange="runAluSim()"><option value="0">Cin = 0</option><option value="1">Cin = 1</option></select></div>
+            </div>
+            <div class="result-box" id="aluResBox">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                <span>Result (LO): <strong id="resLo" style="color:var(--emerald);">125 (0x0000007d)</strong></span>
+                <button class="pin-btn" style="padding:0.25rem 0.65rem;font-size:0.74rem;" onclick="triggerAluPulse()">▶ Pulse 3D SPI→ALU</button>
+              </div>
+              <div>Aux / HI / Rem: <strong id="resHi" style="color:var(--cyan);">0 (0x00000000)</strong></div>
+              <div>Latency (<span id="resVer">V5</span>): <strong id="resLat" style="color:var(--lamp);">260 cycles (10.40 µs @ 25 MHz)</strong></div>
+              <div class="flag-row" id="resFlags"></div>
+            </div>
+
+            <div style="margin-top:1.1rem;">
+              <div class="video-coming-soon">
+                <img src="./docs/charts/alu32-video-coming-soon.svg" alt="32-Bit FPGA ALU Video Walkthrough Coming Soon" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BENCHMARK PAPER & GRAPHICAL METRICS -->
+      <section class="station" id="paper">
+        <div class="station-head">
+          <div>
+            <div class="station-tag">TECHNICAL PAPER · POST-ROUTE PNR &amp; IVERILOG BENCHMARKS</div>
+            <h2 class="station-title">Area, Timing &amp; Latency Analysis (V1 → V5)</h2>
+            <p class="station-sub">Every metric below is extracted directly from Renesas ForgeFPGA post-route reports (<code>resource-utilization-report.log</code>, <code>PNR_TIMING.log</code>) and Icarus Verilog 12.0 testbenches.</p>
+          </div>
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+            <a class="btn btn-primary" href="./PAPER.pdf" download>Download PAPER.pdf ↓</a>
+            <a class="btn" href="https://github.com/riCk97306/fpga-verilog/blob/main/PAPER.md" target="_blank" rel="noopener">Read PAPER.md ↗</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Version</th><th>Architecture</th><th>LUT5s (1,120)</th><th>FFs</th><th>CLBs (140)</th><th>BRAM (8)</th><th>Fmax (MHz)</th><th>WNS (ps)</th><th>ADD / MUL / DIV Cycles</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Project 01</td><td>1-Bit Full Adder</td><td class="num">2 (0.18%)</td><td class="num">0</td><td class="num">1 (0.71%)</td><td class="num">0</td><td class="num">—</td><td class="num">—</td><td class="num">Combinational</td></tr>
+                <tr><td>ALU V1</td><td>32b Parallel + GPIO Shift</td><td class="num">Baseline</td><td class="num">—</td><td class="num">—</td><td class="num">0</td><td class="num">—</td><td class="num">—</td><td class="num">1 / 33 / 33</td></tr>
+                <tr><td>ALU V2</td><td>32b Parallel + SPI + PLL</td><td class="num">689 (61.5%)</td><td class="num">201</td><td class="num">130 (92.9%)</td><td class="num">0</td><td class="num">28.774</td><td class="num">+5,245</td><td class="num">1 / 33 / 33</td></tr>
+                <tr><td>ALU V3</td><td>8-Bit Rotating Datapath</td><td class="num">565 (50.5%)</td><td class="num">213</td><td class="num">94 (67.1%)</td><td class="num">0</td><td class="num">32.273</td><td class="num">+9,013</td><td class="num">5 / 78 / 282</td></tr>
+                <tr><td>ALU V4</td><td>1-Bit Shared Datapath</td><td class="num">509 (45.5%)</td><td class="num">217</td><td class="num">86 (61.4%)</td><td class="num">0</td><td class="num">30.986</td><td class="num">+7,726</td><td class="num">33 / 162 / 2,018</td></tr>
+                <tr class="highlight"><td><strong>ALU V5</strong></td><td><strong>1-Bit + 4k BRAM Slice</strong></td><td class="num"><strong>229 (20.5%)</strong></td><td class="num"><strong>51</strong></td><td class="num"><strong>41 (29.3%)</strong></td><td class="num"><strong>1</strong></td><td class="num"><strong>32.484</strong></td><td class="num"><strong>+9,215</strong></td><td class="num"><strong>260 / 4,868 / 8,324</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="chart-box"><img src="./docs/charts/clb_lut_comparison.svg" alt="CLB and LUT5 Utilization Chart" /></div>
+        <div class="chart-box"><img src="./docs/charts/timing_fmax_comparison.svg" alt="Post-Route Fmax and Slack Chart" /></div>
+        <div class="chart-box"><img src="./docs/charts/cycle_latency_comparison.svg" alt="Cycle Latency Comparison Chart" /></div>
+      </section>
+
+      <!-- WAVEFORMS SECTION -->
+      <section class="station" id="waveforms">
+        <div class="station-head">
+          <div>
+            <div class="station-tag">ICARUS VERILOG · REAL VCD CAPTURES</div>
+            <h2 class="station-title">Digital Timing Waveforms (V1 → V5)</h2>
+            <p class="station-sub">Signal transitions extracted directly from <code>v1_wave.vcd</code> through <code>v5_wave.vcd</code> showing the evolution from manual GPIO shifting (V1) to SPI-framed execution (V2–V4) to BRAM-sliced reads/writes (V5).</p>
+          </div>
+        </div>
+        <div class="chart-box"><img src="./docs/charts/waveforms_v1_v5.svg" alt="Real VCD Waveforms for V1 through V5" /></div>
+      </section>
+    </div>
   </main>
 
   <footer>
-    <p>
-      Licensed under the <a href="./LICENSE">MIT License</a> ·
-      <a href="https://github.com/riCk97306/fpga-verilog" target="_blank" rel="noopener noreferrer">GitHub Repository</a> ·
-      <a href="https://www.youtube.com/watch?v=NtOwECwP9TY" target="_blank" rel="noopener noreferrer">YouTube Tutorial</a>
-    </p>
+    <div class="wrap">
+      Built by <strong>Rick Ghosh</strong> · Vicharak Shrike Lite (RP2040 + Renesas ForgeFPGA) ·
+      <a href="https://github.com/riCk97306/fpga-verilog" target="_blank" rel="noopener">GitHub Repository</a> ·
+      <a href="https://github.com/riCk97306/fpga-verilog/blob/main/PAPER.md" target="_blank" rel="noopener">Technical Paper</a>
+    </div>
   </footer>
 
   <script>
-    const state = { a: 0, b: 0, cin: 0 };
-
-    function renderTruthTable() {
-      const tbody = document.getElementById("truth-body");
-      tbody.innerHTML = "";
-      for (let i = 0; i < 8; i++) {
-        const a = (i >> 2) & 1;
-        const b = (i >> 1) & 1;
-        const cin = i & 1;
-        const sum = a ^ b ^ cin;
-        const carry = (a & b) | (b & cin) | (a & cin);
-        const dec = a + b + cin;
-        const isActive = a === state.a && b === state.b && cin === state.cin;
-
-        const tr = document.createElement("tr");
-        if (isActive) tr.className = "active-row";
-        tr.innerHTML = `<td>${a}</td><td>${b}</td><td>${cin}</td><td>${sum}</td><td>${carry}</td><td>${dec}</td>`;
-        tr.onclick = () => {
-          state.a = a;
-          state.b = b;
-          state.cin = cin;
-          updateUI();
-        };
-        tbody.appendChild(tr);
+    // Scroll-scrubbed background video (start at 18% to skip initial callout frame)
+    const bgVideo = document.getElementById('bgVideo');
+    const BG_START_PCT = 0.18;
+    function syncBgVideo() {
+      if (bgVideo && bgVideo.duration) {
+        const pct = Math.min(1, window.scrollY / (document.body.scrollHeight - window.innerHeight || 1));
+        bgVideo.currentTime = bgVideo.duration * (BG_START_PCT + pct * (1 - BG_START_PCT));
       }
     }
-
-    function toggleInput(pin) {
-      state[pin] = state[pin] ? 0 : 1;
-      updateUI();
+    if (bgVideo) {
+      bgVideo.addEventListener('loadedmetadata', syncBgVideo);
+      if (bgVideo.readyState >= 1) syncBgVideo();
     }
+    window.addEventListener('scroll', syncBgVideo, { passive: true });
 
-    function updateUI() {
-      const { a, b, cin } = state;
-      const sum = a ^ b ^ cin;
-      const carry = (a & b) | (b & cin) | (a & cin);
-
-      ["a", "b", "cin"].forEach((pin) => {
-        document.getElementById(`val-${pin}`).textContent = state[pin];
-        document.getElementById(`btn-${pin}`).classList.toggle("active", state[pin] === 1);
+    // Hero Contents search filter
+    document.getElementById('indexSearch').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      document.querySelectorAll('#contentsList .contents-item').forEach(li => {
+        const hay = (li.dataset.search + ' ' + li.textContent).toLowerCase();
+        li.style.display = !q || hay.includes(q) ? '' : 'none';
       });
-
-      document.getElementById("val-sum").textContent = sum;
-      document.getElementById("val-carry").textContent = carry;
-      document.getElementById("led-sum").classList.toggle("on", sum === 1);
-      document.getElementById("led-carry").classList.toggle("on", carry === 1);
-
-      document.getElementById("eq-eval").innerHTML = `
-        <div>SUM   = ${a} ^ ${b} ^ ${cin} = <strong>${sum}</strong></div>
-        <div>CARRY = (${a} &amp; ${b}) | (${b} &amp; ${cin}) | (${a} &amp; ${cin}) = <strong>${carry}</strong></div>
-      `;
-
-      renderTruthTable();
-    }
-
-    function copyCode() {
-      const text = document.getElementById("code-block").innerText;
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = document.querySelector(".copy-btn");
-        btn.textContent = "Copied!";
-        setTimeout(() => (btn.textContent = "Copy Code"), 1500);
-      });
-    }
-
-    // Scroll reveal animations + resource meter animation
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            entry.target.querySelectorAll(".meter-fill").forEach((bar) => {
-              bar.style.width = bar.dataset.width;
-            });
-          }
-        });
-      },
-      { threshold: 0.14 }
-    );
-
-    document.querySelectorAll(".station").forEach((el) => observer.observe(el));
-
-    // Scroll-scrubbed 3D board rotation
-    const bgVideo = document.getElementById("bg-3d-video");
-    let targetTime = 0;
-    let currentTime = 0;
-    let rafRunning = false;
-
-    function syncVideoToScroll() {
-      if (!bgVideo || !bgVideo.duration || isNaN(bgVideo.duration)) return;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      targetTime = progress * bgVideo.duration;
-      if (!rafRunning) {
-        rafRunning = true;
-        requestAnimationFrame(tickVideo);
-      }
-    }
-
-    function tickVideo() {
-      currentTime += (targetTime - currentTime) * 0.16;
-      if (bgVideo.readyState >= 2 && Math.abs(bgVideo.currentTime - currentTime) > 0.015) {
-        bgVideo.currentTime = currentTime;
-      }
-      if (Math.abs(targetTime - currentTime) > 0.01) {
-        requestAnimationFrame(tickVideo);
-      } else {
-        rafRunning = false;
-      }
-    }
-
-    bgVideo.addEventListener("loadedmetadata", () => {
-      bgVideo.pause();
-      syncVideoToScroll();
     });
-    window.addEventListener("scroll", syncVideoToScroll, { passive: true });
-    window.addEventListener("resize", syncVideoToScroll, { passive: true });
 
-    updateUI();
+    // Expandable 02 ALU menu in Hero CONTENTS
+    function toggleAluMenu() {
+      const sub = document.getElementById('aluSublist');
+      const btn = document.getElementById('aluMenuBtn');
+      const caret = document.getElementById('aluCaret');
+      const open = sub.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      caret.textContent = open ? '▾' : '▸';
+    }
+
+    // Helper: Simple Three.js Orbit Controller
+    function attachOrbit(domEl, camera, target, state) {
+      let dragging = false, px = 0, py = 0;
+      domEl.addEventListener('pointerdown', (e) => { dragging = true; px = e.clientX; py = e.clientY; });
+      window.addEventListener('pointerup', () => dragging = false);
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        state.theta -= (e.clientX - px) * 0.008;
+        state.phi = Math.max(0.25, Math.min(1.42, state.phi + (e.clientY - py) * 0.008));
+        px = e.clientX; py = e.clientY;
+      });
+      domEl.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.radius = Math.max(5.5, Math.min(24, state.radius + e.deltaY * 0.01));
+      }, { passive: false });
+      return () => {
+        camera.position.x = target.x + state.radius * Math.sin(state.phi) * Math.sin(state.theta);
+        camera.position.y = target.y + state.radius * Math.cos(state.phi);
+        camera.position.z = target.z + state.radius * Math.sin(state.phi) * Math.cos(state.theta);
+        camera.lookAt(target);
+      };
+    }
+
+    // Helper: Project 3D position to 2D tracking label
+    function updateTrackedLabels(items, camera, wrap) {
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      items.forEach(item => {
+        const v = item.pos.clone().project(camera);
+        if (v.z > 1) { item.el.style.display = 'none'; return; }
+        item.el.style.display = 'block';
+        item.el.style.left = ((v.x * 0.5 + 0.5) * w) + 'px';
+        item.el.style.top  = ((-v.y * 0.5 + 0.5) * h) + 'px';
+      });
+    }
+
+    // -------------------------------------------------------
+    // PROJECT 01: 3D Full Adder Gate/LUT Fabric + Signal Pulses
+    // -------------------------------------------------------
+    const faState = { a: 0, b: 0, cin: 0 };
+    const faBody = document.getElementById('faTruthBody');
+    for (let i = 0; i < 8; i++) {
+      const a = (i >> 2) & 1, b = (i >> 1) & 1, c = i & 1;
+      const tr = document.createElement('tr');
+      tr.id = `fa-row-${a}${b}${c}`;
+      tr.innerHTML = `<td class="num">${a}</td><td class="num">${b}</td><td class="num">${c}</td><td class="num">${a^b^c}</td><td class="num">${(a&b)|(b&c)|(a&c)}</td>`;
+      faBody.appendChild(tr);
+    }
+
+    let faSceneObj = null;
+    function initFA3D() {
+      const wrap = document.getElementById('fa3dWrap');
+      const lblWrap = document.getElementById('faLabels');
+      if (!window.THREE || !wrap) return;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+      wrap.insertBefore(renderer.domElement, lblWrap);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+      const dl = new THREE.DirectionalLight(0xe9b47c, 1.2); dl.position.set(5, 9, 6); scene.add(dl);
+
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(10.6, 0.35, 5.8),
+        new THREE.MeshStandardMaterial({ color: 0x171411, metalness: 0.45, roughness: 0.55 })
+      );
+      base.position.y = -0.2;
+      scene.add(base);
+      scene.add(new THREE.GridHelper(10.6, 12, 0x3b332b, 0x241e1a));
+
+      function makeNode(x, y, z, w, h, d, col, labelText) {
+        const m = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, d),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.12, roughness: 0.35, metalness: 0.35 })
+        );
+        m.position.set(x, y, z);
+        scene.add(m);
+        const el = document.createElement('div');
+        el.className = 'lbl-3d';
+        el.textContent = labelText;
+        lblWrap.appendChild(el);
+        return { mesh: m, el, pos: new THREE.Vector3(x, y + h * 0.7, z) };
+      }
+
+      function makeTrace(pts, col) {
+        const g = new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p)));
+        const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.45 }));
+        scene.add(l);
+      }
+
+      const pinA     = makeNode(-4.0, 0.3, -1.6, 0.65, 0.45, 0.65, 0x44403c, 'PIN_a');
+      const pinB     = makeNode(-4.0, 0.3,  0.0, 0.65, 0.45, 0.65, 0x44403c, 'PIN_b');
+      const pinC     = makeNode(-4.0, 0.3,  1.6, 0.65, 0.45, 0.65, 0x44403c, 'PIN_cin');
+      const xor1     = makeNode(-1.5, 0.4, -1.0, 1.15, 0.65, 0.95, 0x44403c, 'XOR1 (a^b)');
+      const and1     = makeNode(-1.5, 0.4,  0.8, 1.15, 0.65, 0.95, 0x44403c, 'AND1 (a&b)');
+      const lutSum   = makeNode( 1.2, 0.5, -1.1, 1.45, 0.85, 1.10, 0x44403c, 'LUT5_SUM');
+      const lutCarry = makeNode( 1.2, 0.5,  1.1, 1.45, 0.85, 1.10, 0x44403c, 'LUT5_CARRY');
+      const ledSum   = makeNode( 3.9, 0.4, -1.1, 0.75, 0.65, 0.75, 0x44403c, 'LED_SUM');
+      const ledCarry = makeNode( 3.9, 0.4,  1.1, 0.75, 0.65, 0.75, 0x44403c, 'LED_CARRY');
+
+      // Copper PCB traces
+      makeTrace([[-4,0.1,-1.6], [-1.5,0.1,-1.0], [1.2,0.1,-1.1], [3.9,0.1,-1.1]], 0xe9b47c);
+      makeTrace([[-4,0.1, 0.0], [-1.5,0.1,-1.0]], 0x60a5fa);
+      makeTrace([[-4,0.1, 0.0], [-1.5,0.1, 0.8], [1.2,0.1, 1.1], [3.9,0.1, 1.1]], 0xe9b47c);
+      makeTrace([[-4,0.1, 1.6], [1.2,0.1,-1.1]], 0x4ade80);
+      makeTrace([[-4,0.1, 1.6], [1.2,0.1, 1.1]], 0xe9b47c);
+
+      // Signal pulse spheres
+      const pulses = [];
+      for (let i = 0; i < 4; i++) {
+        const s = new THREE.Mesh(
+          new THREE.SphereGeometry(0.14, 12, 12),
+          new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x4ade80 : 0xe9b47c })
+        );
+        scene.add(s);
+        pulses.push({ mesh: s, t: i * 0.25 });
+      }
+
+      const tracked = [pinA, pinB, pinC, xor1, and1, lutSum, lutCarry, ledSum, ledCarry];
+      faSceneObj = { pinA, pinB, pinC, xor1, and1, lutSum, lutCarry, ledSum, ledCarry, pulses };
+      const orbState = { theta: 0.28, phi: 0.92, radius: 11.8 };
+      const updateCam = attachOrbit(renderer.domElement, camera, new THREE.Vector3(0, 0.3, 0), orbState);
+
+      function animate() {
+        requestAnimationFrame(animate);
+        orbState.theta += 0.0012;
+        pulses.forEach((p, idx) => {
+          p.t = (p.t + 0.012) % 1;
+          const x = -4.0 + p.t * 7.9;
+          const z = idx < 2 ? -1.1 : 1.1;
+          p.mesh.position.set(x, 0.22 + Math.sin(p.t * Math.PI) * 0.25, z);
+          p.mesh.visible = (idx < 2 ? (faState.a ^ faState.b ^ faState.cin) : ((faState.a & faState.b) | (faState.b & faState.cin) | (faState.a & faState.cin))) === 1;
+        });
+        updateCam();
+        updateTrackedLabels(tracked, camera, wrap);
+        renderer.render(scene, camera);
+      }
+      animate();
+      window.addEventListener('resize', () => {
+        camera.aspect = wrap.clientWidth / wrap.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      });
+    }
+
+    function updateFAUI() {
+      const { a, b, cin } = faState;
+      const haS = a ^ b, haC = a & b;
+      const s = haS ^ cin;
+      const c = haC | (haS & cin);
+      document.getElementById('btnA').textContent = `a = ${a}`; document.getElementById('btnA').classList.toggle('on', !!a);
+      document.getElementById('btnB').textContent = `b = ${b}`; document.getElementById('btnB').classList.toggle('on', !!b);
+      document.getElementById('btnCin').textContent = `cin = ${cin}`; document.getElementById('btnCin').classList.toggle('on', !!cin);
+      document.getElementById('faSumOut').textContent = s;
+      document.getElementById('faCarryOut').textContent = c;
+      document.getElementById('faDecOut').textContent = c * 2 + s;
+      document.getElementById('faBinOut').textContent = `${c}${s}`;
+      document.getElementById('fa3dStatus').textContent = `SUM=${s} · CARRY=${c}`;
+      document.querySelectorAll('#faTruthBody tr').forEach(tr => tr.classList.remove('highlight'));
+      const row = document.getElementById(`fa-row-${a}${b}${cin}`);
+      if (row) row.classList.add('highlight');
+
+      if (faSceneObj) {
+        const setLit = (node, on, hex, text) => {
+          node.mesh.material.color.setHex(on ? hex : 0x3a3530);
+          node.mesh.material.emissive.setHex(on ? hex : 0x000000);
+          node.mesh.material.emissiveIntensity = on ? 0.65 : 0.0;
+          node.el.classList.toggle('active', !!on);
+          if (text) node.el.textContent = text;
+        };
+        setLit(faSceneObj.pinA, a, 0x60a5fa, `PIN_a=${a}`);
+        setLit(faSceneObj.pinB, b, 0x60a5fa, `PIN_b=${b}`);
+        setLit(faSceneObj.pinC, cin, 0x60a5fa, `PIN_cin=${cin}`);
+        setLit(faSceneObj.xor1, haS, 0x4ade80, `XOR1=${haS}`);
+        setLit(faSceneObj.and1, haC, 0xe9b47c, `AND1=${haC}`);
+        setLit(faSceneObj.lutSum, s, 0x4ade80, `LUT5_SUM=${s}`);
+        setLit(faSceneObj.lutCarry, c, 0xe9b47c, `LUT5_CARRY=${c}`);
+        setLit(faSceneObj.ledSum, s, 0x4ade80, `LED_SUM=${s}`);
+        setLit(faSceneObj.ledCarry, c, 0xe9b47c, `LED_CARRY=${c}`);
+      }
+    }
+    function toggleFA(pin) { faState[pin] ^= 1; updateFAUI(); }
+
+    // -------------------------------------------------------
+    // PROJECT 02: 3D Shrike Lite (RP2040 + ForgeFPGA 140 CLBs + 8 BRAMs)
+    // -------------------------------------------------------
+    const ALU_VERSIONS = {
+      v2: { name: 'V2', clbs: 130, luts: 689, ffs: 201, bram: 0, fmax: '28.774 MHz', arch: '32b Parallel + SPI + PLL', cyc: { basic: 1, mul: 33, div: 33 } },
+      v3: { name: 'V3', clbs: 94,  luts: 565, ffs: 213, bram: 0, fmax: '32.273 MHz', arch: '8-Bit Rotating Datapath',  cyc: { basic: 5, mul: 78, div: 282 } },
+      v4: { name: 'V4', clbs: 86,  luts: 509, ffs: 217, bram: 0, fmax: '30.986 MHz', arch: '1-Bit Shared Datapath',    cyc: { basic: 33, mul: 162, div: 2018 } },
+      v5: { name: 'V5', clbs: 41,  luts: 229, ffs: 51,  bram: 1, fmax: '32.484 MHz', arch: '1-Bit + 4k BRAM0 Slice',   cyc: { basic: 260, mul: 4868, div: 8324 } }
+    };
+    let currentAluVer = 'v5';
+    let aluDieMeshes = { clbs: [], brams: [], labels: [], packet: null, pulseProgress: -1 };
+
+    function triggerAluPulse() { aluDieMeshes.pulseProgress = 0; }
+
+    function initALU3D() {
+      const wrap = document.getElementById('alu3dWrap');
+      const lblWrap = document.getElementById('aluLabels');
+      if (!window.THREE || !wrap) return;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+      wrap.insertBefore(renderer.domElement, lblWrap);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+      const dl = new THREE.DirectionalLight(0xe9b47c, 1.15); dl.position.set(6, 12, 8); scene.add(dl);
+
+      // Shrike Lite PCB Base
+      const die = new THREE.Mesh(
+        new THREE.BoxGeometry(14.8, 0.35, 9.2),
+        new THREE.MeshStandardMaterial({ color: 0x13110f, metalness: 0.45, roughness: 0.55 })
+      );
+      die.position.set(-0.6, -0.2, 0);
+      scene.add(die);
+
+      // RP2040 SPI Host MCU on left
+      const rp2040 = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1, 0.65, 2.1),
+        new THREE.MeshStandardMaterial({ color: 0x292524, emissive: 0x60a5fa, emissiveIntensity: 0.25, roughness: 0.35 })
+      );
+      rp2040.position.set(-6.4, 0.32, 0);
+      scene.add(rp2040);
+
+      // 4-Wire SPI Bus trace lines RP2040 -> ForgeFPGA
+      const spiTrace = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-5.3, 0.15, 0), new THREE.Vector3(-3.8, 0.15, 0)]),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+      );
+      scene.add(spiTrace);
+
+      // 14 x 10 = 140 CLBs (ForgeFPGA SLG47910V Die)
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 14; c++) {
+          const m = new THREE.Mesh(
+            new THREE.BoxGeometry(0.56, 0.35, 0.56),
+            new THREE.MeshStandardMaterial({ color: 0x272320, roughness: 0.4, metalness: 0.3 })
+          );
+          m.position.set(-3.4 + c * 0.66, 0.18, -3.5 + r * 0.66);
+          scene.add(m);
+          aluDieMeshes.clbs.push(m);
+        }
+      }
+      // 8 x 4k BRAMs along bottom edge
+      for (let b = 0; b < 8; b++) {
+        const m = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 0.55, 0.7),
+          new THREE.MeshStandardMaterial({ color: 0x272320, roughness: 0.35, metalness: 0.4 })
+        );
+        m.position.set(-3.0 + b * 1.12, 0.28, 3.6);
+        scene.add(m);
+        aluDieMeshes.brams.push(m);
+      }
+
+      // Animated 3D SPI/BRAM Data Packet
+      const pkt = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      pkt.visible = false;
+      scene.add(pkt);
+      aluDieMeshes.packet = pkt;
+
+      function addLbl(text, x, y, z, cls) {
+        const el = document.createElement('div');
+        el.className = 'lbl-3d ' + (cls || '');
+        el.textContent = text;
+        lblWrap.appendChild(el);
+        return { el, pos: new THREE.Vector3(x, y, z) };
+      }
+
+      aluDieMeshes.labels = [
+        addLbl('RP2040_SPI_HOST', -6.4, 1.0, 0, 'accent'),
+        addLbl('SPI_72b_BUS', -4.5, 0.55, 0, 'cyan'),
+        addLbl('CLB_ARRAY (41/140)', 1.0, 1.1, -1.2, 'active'),
+        addLbl('BRAM0_512x8', -3.0, 1.0, 3.6, 'cyan'),
+        addLbl('PLL_25MHz', 4.8, 0.9, -3.2, 'accent'),
+      ];
+
+      const orbState = { theta: 0.32, phi: 0.88, radius: 15.2 };
+      const updateCam = attachOrbit(renderer.domElement, camera, new THREE.Vector3(-0.4, 0.2, 0), orbState);
+
+      function animate() {
+        requestAnimationFrame(animate);
+        orbState.theta += 0.001;
+        if (aluDieMeshes.pulseProgress >= 0) {
+          aluDieMeshes.pulseProgress += 0.014;
+          const t = aluDieMeshes.pulseProgress;
+          pkt.visible = true;
+          if (t < 0.33) {
+            const k = t / 0.33;
+            pkt.position.set(-6.4 + k * 6.4, 0.65, 0);
+            pkt.material.color.setHex(0x38bdf8);
+          } else if (t < 0.68) {
+            const k = (t - 0.33) / 0.35;
+            const zTarget = currentAluVer === 'v5' ? 3.6 : -1.0;
+            pkt.position.set(0 - k * 3.0 * (currentAluVer === 'v5' ? 1 : -0.5), 0.75, k * zTarget);
+            pkt.material.color.setHex(0x4ade80);
+          } else if (t < 1.0) {
+            const k = (t - 0.68) / 0.32;
+            pkt.position.set(-3.0 - k * 3.4, 0.65, (1 - k) * (currentAluVer === 'v5' ? 3.6 : -1.0));
+            pkt.material.color.setHex(0xe9b47c);
+          } else {
+            aluDieMeshes.pulseProgress = -1;
+            pkt.visible = false;
+          }
+        }
+        updateCam();
+        updateTrackedLabels(aluDieMeshes.labels, camera, wrap);
+        renderer.render(scene, camera);
+      }
+      animate();
+      updateALU3D();
+      window.addEventListener('resize', () => {
+        camera.aspect = wrap.clientWidth / wrap.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      });
+    }
+
+    function updateALU3D() {
+      const cfg = ALU_VERSIONS[currentAluVer];
+      const pct = ((cfg.clbs / 140) * 100).toFixed(1);
+      document.getElementById('aluDieBadge').textContent = `${cfg.name}: ${cfg.clbs}/140 CLBs (${pct}%)`;
+      document.getElementById('aluHudArch').textContent = cfg.arch;
+      document.getElementById('aluHudFmax').textContent = `Fmax: ${cfg.fmax}`;
+      if (aluDieMeshes.labels.length >= 4) {
+        aluDieMeshes.labels[2].el.textContent = `CLB_ARRAY (${cfg.clbs}/140)`;
+        aluDieMeshes.labels[3].el.style.opacity = cfg.bram > 0 ? '1' : '0.35';
+        aluDieMeshes.labels[3].el.textContent = cfg.bram > 0 ? 'BRAM0_512x8 [ACTIVE]' : 'BRAM0 (Unused)';
+      }
+
+      const activeCol = currentAluVer === 'v2' ? 0xfb7185 : (currentAluVer === 'v5' ? 0x4ade80 : 0xe9b47c);
+      aluDieMeshes.clbs.forEach((m, idx) => {
+        const on = idx < cfg.clbs;
+        m.scale.y = on ? 1.55 : 0.55;
+        m.position.y = on ? 0.28 : 0.1;
+        m.material.color.setHex(on ? activeCol : 0x26221f);
+        m.material.emissive.setHex(on ? activeCol : 0x000000);
+        m.material.emissiveIntensity = on ? 0.42 : 0;
+      });
+      aluDieMeshes.brams.forEach((m, idx) => {
+        const on = idx < cfg.bram;
+        m.scale.y = on ? 1.8 : 0.7;
+        m.material.color.setHex(on ? 0x38bdf8 : 0x26221f);
+        m.material.emissive.setHex(on ? 0x38bdf8 : 0x000000);
+        m.material.emissiveIntensity = on ? 0.75 : 0;
+      });
+    }
+
+    function selectAluVer(ver) {
+      currentAluVer = ver;
+      document.querySelectorAll('#aluVerTabs .ver-tab').forEach(b => b.classList.toggle('active', b.dataset.ver === ver));
+      updateALU3D();
+      runAluSim();
+      triggerAluPulse();
+    }
+
+    function parseU32(s) {
+      s = (s || '0').trim();
+      const n = s.startsWith('0x') || s.startsWith('0X') ? parseInt(s, 16) : parseInt(s, 10);
+      return (isNaN(n) ? 0 : n) >>> 0;
+    }
+
+    function runAluSim() {
+      const a = parseU32(document.getElementById('aluA').value);
+      const b = parseU32(document.getElementById('aluB').value);
+      const op = parseInt(document.getElementById('aluOp').value, 10);
+      const cin = parseInt(document.getElementById('aluCin').value, 10);
+      const cfg = ALU_VERSIONS[currentAluVer];
+
+      let lo = 0, hi = 0, c = 0, v = 0, d = 0, cyc = cfg.cyc.basic;
+      if (op === 0 || op === 8) {
+        const sum = BigInt(a) + BigInt(b) + BigInt(op === 8 ? cin : 0);
+        lo = Number(sum & 0xFFFFFFFFn) >>> 0;
+        c = sum > 0xFFFFFFFFn ? 1 : 0;
+        v = (~(a ^ b) & (a ^ lo)) >>> 31;
+      } else if (op === 1) {
+        lo = (a - b) >>> 0;
+        c = a >= b ? 1 : 0;
+        v = ((a ^ b) & (a ^ lo)) >>> 31;
+      } else if (op === 2) lo = (a & b) >>> 0;
+      else if (op === 3) lo = (a | b) >>> 0;
+      else if (op === 4) lo = (a ^ b) >>> 0;
+      else if (op === 5) lo = (~a) >>> 0;
+      else if (op === 6) { c = (a >>> 31) & 1; lo = (a << 1) >>> 0; }
+      else if (op === 7) { c = a & 1; lo = a >>> 1; }
+      else if (op === 10) {
+        const prod = BigInt(a) * BigInt(b);
+        lo = Number(prod & 0xFFFFFFFFn) >>> 0;
+        hi = Number((prod >> 32n) & 0xFFFFFFFFn) >>> 0;
+        c = hi !== 0 ? 1 : 0;
+        cyc = cfg.cyc.mul;
+      } else if (op === 9) {
+        if (b === 0) { lo = 0xFFFFFFFF; hi = a; d = 1; cyc = cfg.cyc.basic; }
+        else { lo = Math.floor(a / b) >>> 0; hi = (a % b) >>> 0; cyc = cfg.cyc.div; }
+      }
+      const z = lo === 0 ? 1 : 0;
+      const n = (lo >>> 31) & 1;
+      const us = (cyc * 0.04).toFixed(2);
+      const hex = (x) => '0x' + (x >>> 0).toString(16).padStart(8, '0');
+
+      document.getElementById('resLo').textContent = `${lo} (${hex(lo)})`;
+      document.getElementById('resHi').textContent = `${hi} (${hex(hi)})`;
+      document.getElementById('resVer').textContent = cfg.name;
+      document.getElementById('resLat').textContent = `${cyc} cycles (${us} µs @ 25 MHz)`;
+      document.getElementById('resFlags').innerHTML = [
+        ['Carry', c], ['Zero', z], ['Negative', n], ['Overflow', v], ['DivZero', d]
+      ].map(([lbl, on]) => `<span class="flag-chip ${on ? 'active' : ''}">${lbl}=${on}</span>`).join('');
+      triggerAluPulse();
+    }
+
+    initFA3D();
+    updateFAUI();
+    initALU3D();
+    runAluSim();
   </script>
 </body>
 </html>

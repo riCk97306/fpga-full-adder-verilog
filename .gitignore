@@ -1,0 +1,10 @@
+# Local backups & temporary simulation artifacts
+backup/
+backup2/
+*.vvp
+*.vcd
+ALU32.ffpga
+ALU.circ
+alu32.v
+alu32_tb.v
+test.v
