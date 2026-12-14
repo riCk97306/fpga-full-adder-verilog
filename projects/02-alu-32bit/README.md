@@ -1,6 +1,6 @@
 # Project 02 · 32-Bit FPGA ALU (V1 → V5 Architecture & Optimization)
 
-A complete **32-Bit Arithmetic Logic Unit (ALU)** with hardware **32×32→64-bit Multiplication**, **32÷32-bit Restoring Division**, full status flags (`Carry`, `Zero`, `Negative`, `Overflow`, `DivZero`), and an **RP2040 SPI Slave** interface—iteratively optimized across **5 architectural revisions (V1–V5)** on the **Vicharak Shrike Lite (Renesas ForgeFPGA SLG47910V)**.
+A complete **32-Bit Arithmetic Logic Unit (ALU)** with hardware $\color{#e11d48}{\textbf{32×32→64-bit Multiplication, 32÷32-bit Restoring Division}}$, full status flags (`Carry`, `Zero`, `Negative`, `Overflow`, `DivZero`), and an **RP2040 SPI Slave** interface—iteratively optimized across **5 architectural revisions (V1–V5)** on the **Vicharak Shrike Lite (Renesas ForgeFPGA SLG47910V)**.
 
 > - **Full Benchmark & Waveform Paper:** [../../PAPER.md](../../PAPER.md)
 > - **Interactive 3D Die & ALU Simulator:** [https://rick97306.github.io/fpga-verilog/#project-02](https://rick97306.github.io/fpga-verilog/#project-02)
