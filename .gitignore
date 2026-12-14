@@ -1,6 +1,7 @@
 # Local backups & temporary simulation artifacts
 backup/
 backup2/
+shrike_projects/
 *.vvp
 *.vcd
 ALU32.ffpga

@@ -44,6 +44,22 @@ A complete **32-Bit Arithmetic Logic Unit (ALU)** with hardware $\color{#e11d48}
 
 ---
 
+## Real Hardware Verification (Vicharak Shrike-Lite · `COM4`)
+
+Verified end-to-end on physical **Vicharak Shrike-Lite** hardware (`USB CDC COM4 → RP2040 → 72-bit SPI → ForgeFPGA`) using **FPGA ALU Studio**:
+
+| Operation | `TX` Frame | `RX` Response | USB RTT |
+| :--- | :--- | :--- | :---: |
+| **`ADD` (`100 + 25`)** | `0x00,100,25` | `OK,0,125,0` | 10.42 ms |
+| **`DIV` (`100 ÷ 25`)** | `0x09,100,25` | `OK,0,4,0` | 10.53 ms |
+| **`MUL` (`100 × 25`)** | `0x0A,100,25` | `OK,0,2500,0` | 10.11 ms |
+
+![Shrike-Lite Hardware Setup](./hardware/hw_board_setup.jpg)
+
+**Hardware Demo Video:** [`hardware/hw_demo.mp4`](./hardware/hw_demo.mp4)
+
+---
+
 ## Running Simulations (Icarus Verilog)
 
 ```powershell
